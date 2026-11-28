@@ -1,0 +1,56 @@
+# Configuración común de Patroni. El nombre y las direcciones de cada nodo llegan por
+# variables de entorno (PATRONI_NAME, PATRONI_RESTAPI_CONNECT_ADDRESS,
+# PATRONI_POSTGRESQL_CONNECT_ADDRESS) desde docker-compose.yml.
+scope: reportau-pg
+namespace: /service/
+
+restapi:
+  listen: 0.0.0.0:8008
+
+# DCS: el líder mantiene un lock en etcd. Si no lo renueva en ttl (20 s),
+# la réplica toma el liderazgo. etcd exige quórum (2 de 3), así no hay split-brain.
+etcd3:
+  hosts: etcd-1:2379,etcd-2:2379,etcd-3:2379
+
+bootstrap:
+  dcs:
+    ttl: 20
+    loop_wait: 5
+    retry_timeout: 5
+    maximum_lag_on_failover: 1048576
+    postgresql:
+      use_pg_rewind: true
+      parameters:
+        max_connections: 200
+        wal_level: replica
+        hot_standby: "on"
+        wal_log_hints: "on"
+        max_wal_senders: 10
+        max_replication_slots: 10
+  initdb:
+    - encoding: UTF8
+    - data-checksums
+  post_bootstrap: /usr/local/bin/post_bootstrap.sh
+
+postgresql:
+  listen: 0.0.0.0:5432
+  data_dir: /var/lib/postgresql/data/pgdata
+  pgpass: /tmp/pgpass
+  authentication:
+    superuser:
+      username: postgres
+      password: postgres_pass
+    replication:
+      username: replicator
+      password: replicator_pass
+  # Checkpoint inmediato al clonar una réplica (si no, pg_basebackup espera minutos).
+  basebackup:
+    - checkpoint: fast
+  pg_hba:
+    - local all all trust
+    - host replication replicator 0.0.0.0/0 md5
+    - host all all 0.0.0.0/0 md5
+
+tags:
+  nofailover: false
+  noloadbalance: false
