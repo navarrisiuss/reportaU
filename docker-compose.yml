@@ -99,8 +99,9 @@ x-mongod: &mongod
   healthcheck:
     test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
     interval: 5s
-    timeout: 5s
+    timeout: 10s
     retries: 5
+    start_period: 30s
   networks: [data_net]
 
 x-haproxy-health: &haproxy-health
@@ -183,6 +184,25 @@ services:
     <<: *auditoria
     container_name: auditoria-3
     hostname: auditoria-3
+
+  # ─── Auditoría de contenedores ────────────────────────────────────────────
+  # Lee los eventos del motor Docker (socket en solo lectura) y los cambios de primario
+  # de Patroni/MongoDB, y los registra en auditoría como EVENTO_CONTENEDOR.
+  docker-monitor:
+    build: ./docker-monitor
+    image: reportau/docker-monitor
+    container_name: docker-monitor
+    hostname: docker-monitor
+    restart: unless-stopped
+    environment:
+      - AUDITORIA_URL=http://lb-interno:8002
+      - COMPOSE_PROJECT=reportau
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      lb-interno:
+        condition: service_started
+    networks: [services_net, data_net]
 
   # ─── Datos ─────────────────────────────────────────────────────────────────
   # PostgreSQL 16 + Patroni: primario y réplica con streaming asíncrono.

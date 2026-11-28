@@ -36,7 +36,9 @@ struct NuevoEventoReq {
     // Lo asigna el gateway antes del primer intento: se guarda como _id, así un
     // reintento duplicado choca con la unicidad de _id y no crea un segundo evento.
     evento_id: Option<String>,
-    reporte_id: String,
+    // Opcional: es null en los eventos de infraestructura (EVENTO_CONTENEDOR).
+    #[serde(default)]
+    reporte_id: Option<String>,
     #[serde(default = "default_operacion")]
     operacion: String,
     payload: serde_json::Value,
@@ -66,7 +68,7 @@ struct EventoCreadoResp {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct EventoAuditoria {
     evento_id: String,
-    reporte_id: String,
+    reporte_id: Option<String>,
     operacion: String,
     payload: serde_json::Value,
     hash: String,
@@ -83,6 +85,8 @@ struct EventoAuditoria {
 #[derive(Debug, Deserialize)]
 struct EventosQuery {
     reporte_id: Option<String>,
+    operacion: Option<String>,
+    limite: Option<i64>,
 }
 
 #[tokio::main]
@@ -155,6 +159,12 @@ async fn crear_evento(
     State(state): State<Arc<AppState>>,
     Json(input): Json<NuevoEventoReq>,
 ) -> Result<(StatusCode, Json<EventoCreadoResp>), (StatusCode, Json<serde_json::Value>)> {
+    if input.reporte_id.is_none() && input.operacion != "EVENTO_CONTENEDOR" {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "error": "VALIDACION", "detalles": "reporte_id es obligatorio salvo en EVENTO_CONTENEDOR" })),
+        ));
+    }
     let start_instant = Instant::now();
     let registrado_dt = Utc::now();
 
@@ -252,19 +262,17 @@ async fn listar_eventos(
 ) -> Result<Json<Vec<EventoAuditoria>>, (StatusCode, Json<serde_json::Value>)> {
     let collection = state.db.collection::<EventoAuditoria>("eventos_auditoria");
 
-    let filter = if let Some(ref rid) = query.reporte_id {
-        if !rid.trim().is_empty() {
-            doc! { "reporte_id": rid }
-        } else {
-            doc! {}
-        }
-    } else {
-        doc! {}
-    };
+    let mut filter = doc! {};
+    if let Some(rid) = query.reporte_id.filter(|v| !v.trim().is_empty()) {
+        filter.insert("reporte_id", rid);
+    }
+    if let Some(op) = query.operacion.filter(|v| !v.trim().is_empty()) {
+        filter.insert("operacion", op);
+    }
 
     let find_options = FindOptions::builder()
         .sort(doc! { "registrado_en": -1 })
-        .limit(100)
+        .limit(query.limite.unwrap_or(100).clamp(1, 1000))
         .build();
 
     let mut cursor = collection.find(filter, find_options).await.map_err(|err| {

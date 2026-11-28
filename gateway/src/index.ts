@@ -300,6 +300,17 @@ app.get("/api/reportes/:id/auditoria", async (req, res) => {
   }
 });
 
+// Eventos de infraestructura (caídas, reinicios, failovers) registrados por docker-monitor.
+app.get("/api/auditoria/contenedores", async (req, res) => {
+  try {
+    const limite = Number(req.query.limite ?? 100) || 100;
+    const url = `${AUDITORIA_URL}/eventos?operacion=EVENTO_CONTENEDOR&limite=${limite}`;
+    res.json((await llamar("auditoria", url)).cuerpo);
+  } catch (err) {
+    responderError(res, err);
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`gateway escuchando en :${PORT} (reportes=${REPORTES_URL}, auditoria=${AUDITORIA_URL})`);
 });
