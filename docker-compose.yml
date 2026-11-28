@@ -47,7 +47,8 @@ x-auditoria: &auditoria
   image: reportau/auditoria
   restart: unless-stopped
   environment:
-    - MONGO_URI=mongodb://mongo:27017
+    # Se conecta solo a los routers mongos; el driver usa el otro si uno cae.
+    - MONGO_URI=mongodb://mongos-1:27017,mongos-2:27017/?retryWrites=true&serverSelectionTimeoutMS=5000
     - MONGO_DB=reportau_audit
   healthcheck:
     test: ["CMD", "curl", "-fsS", "http://localhost:8002/health"]
@@ -55,8 +56,8 @@ x-auditoria: &auditoria
     timeout: 3s
     retries: 3
   depends_on:
-    mongo:
-      condition: service_healthy
+    mongo-init:
+      condition: service_completed_successfully
   networks: [services_net, data_net]
 
 x-etcd: &etcd
@@ -90,6 +91,16 @@ x-patroni: &patroni
     etcd-1: { condition: service_healthy }
     etcd-2: { condition: service_healthy }
     etcd-3: { condition: service_healthy }
+  networks: [data_net]
+
+x-mongod: &mongod
+  image: mongo:7
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+    interval: 5s
+    timeout: 5s
+    retries: 5
   networks: [data_net]
 
 x-haproxy-health: &haproxy-health
@@ -239,18 +250,95 @@ services:
     healthcheck: *haproxy-health
     networks: [data_net, monitoring_net]
 
-  mongo:
+  # MongoDB 7 sharded: config RS (3) + 2 shards, cada uno un replica set de 3 nodos,
+  # y 2 routers mongos. Cada replica set elige un nuevo primario si cae el actual.
+  cfg-1:
+    <<: *mongod
+    container_name: cfg-1
+    hostname: cfg-1
+    command: mongod --configsvr --replSet cfgrs --port 27017 --bind_ip_all --wiredTigerCacheSizeGB 0.25
+    volumes: [cfg1_data:/data/db]
+  cfg-2:
+    <<: *mongod
+    container_name: cfg-2
+    hostname: cfg-2
+    command: mongod --configsvr --replSet cfgrs --port 27017 --bind_ip_all --wiredTigerCacheSizeGB 0.25
+    volumes: [cfg2_data:/data/db]
+  cfg-3:
+    <<: *mongod
+    container_name: cfg-3
+    hostname: cfg-3
+    command: mongod --configsvr --replSet cfgrs --port 27017 --bind_ip_all --wiredTigerCacheSizeGB 0.25
+    volumes: [cfg3_data:/data/db]
+  s1-1:
+    <<: *mongod
+    container_name: s1-1
+    hostname: s1-1
+    command: mongod --shardsvr --replSet shard1 --port 27017 --bind_ip_all --wiredTigerCacheSizeGB 0.25
+    volumes: [s1_1_data:/data/db]
+  s1-2:
+    <<: *mongod
+    container_name: s1-2
+    hostname: s1-2
+    command: mongod --shardsvr --replSet shard1 --port 27017 --bind_ip_all --wiredTigerCacheSizeGB 0.25
+    volumes: [s1_2_data:/data/db]
+  s1-3:
+    <<: *mongod
+    container_name: s1-3
+    hostname: s1-3
+    command: mongod --shardsvr --replSet shard1 --port 27017 --bind_ip_all --wiredTigerCacheSizeGB 0.25
+    volumes: [s1_3_data:/data/db]
+  s2-1:
+    <<: *mongod
+    container_name: s2-1
+    hostname: s2-1
+    command: mongod --shardsvr --replSet shard2 --port 27017 --bind_ip_all --wiredTigerCacheSizeGB 0.25
+    volumes: [s2_1_data:/data/db]
+  s2-2:
+    <<: *mongod
+    container_name: s2-2
+    hostname: s2-2
+    command: mongod --shardsvr --replSet shard2 --port 27017 --bind_ip_all --wiredTigerCacheSizeGB 0.25
+    volumes: [s2_2_data:/data/db]
+  s2-3:
+    <<: *mongod
+    container_name: s2-3
+    hostname: s2-3
+    command: mongod --shardsvr --replSet shard2 --port 27017 --bind_ip_all --wiredTigerCacheSizeGB 0.25
+    volumes: [s2_3_data:/data/db]
+  mongos-1:
+    <<: *mongod
+    container_name: mongos-1
+    hostname: mongos-1
+    command: mongos --configdb cfgrs/cfg-1:27017,cfg-2:27017,cfg-3:27017 --port 27017 --bind_ip_all
+    depends_on: [cfg-1, cfg-2, cfg-3]
+  mongos-2:
+    <<: *mongod
+    container_name: mongos-2
+    hostname: mongos-2
+    command: mongos --configdb cfgrs/cfg-1:27017,cfg-2:27017,cfg-3:27017 --port 27017 --bind_ip_all
+    depends_on: [cfg-1, cfg-2, cfg-3]
+
+  # Tarea única: inicia los replica sets, registra los shards y define la shard key.
+  mongo-init:
     image: mongo:7
-    container_name: mongo
-    hostname: mongo
-    restart: unless-stopped
+    container_name: mongo-init
+    restart: "no"
+    entrypoint: ["mongosh", "--nodb", "--quiet", "/init-cluster.js"]
     volumes:
-      - mongo_data:/data/db
-    healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
+      - ./mongo/init-cluster.js:/init-cluster.js:ro
+    depends_on:
+      cfg-1: { condition: service_healthy }
+      cfg-2: { condition: service_healthy }
+      cfg-3: { condition: service_healthy }
+      s1-1: { condition: service_healthy }
+      s1-2: { condition: service_healthy }
+      s1-3: { condition: service_healthy }
+      s2-1: { condition: service_healthy }
+      s2-2: { condition: service_healthy }
+      s2-3: { condition: service_healthy }
+      mongos-1: { condition: service_started }
+      mongos-2: { condition: service_started }
     networks: [data_net]
 
 networks:
@@ -283,4 +371,12 @@ volumes:
   etcd3_data:
   pg1_data:
   pg2_data:
-  mongo_data:
+  cfg1_data:
+  cfg2_data:
+  cfg3_data:
+  s1_1_data:
+  s1_2_data:
+  s1_3_data:
+  s2_1_data:
+  s2_2_data:
+  s2_3_data:
