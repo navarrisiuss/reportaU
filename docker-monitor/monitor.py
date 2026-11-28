@@ -9,6 +9,9 @@
   para no perder la evidencia de una caída justo cuando más importa.
 - Expone GET /estado (:8003) con la foto actual del sistema para el monitor de salud:
   contenedores, pools de los balanceadores, miembros de Patroni y de cada replica set.
+- Expone GET /metrics para Prometheus con CPU y RAM por contenedor, con los mismos
+  nombres que cAdvisor (cAdvisor no reconoce contenedores con el containerd
+  snapshotter de Docker Desktop reciente).
 """
 
 import json
@@ -18,6 +21,7 @@ import socket
 import threading
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -244,14 +248,46 @@ def estado() -> dict:
     }
 
 
+_pool_stats = ThreadPoolExecutor(max_workers=16)
+
+
+def metricas() -> str:
+    """CPU (contador acumulado, Prometheus calcula rate) y RAM por contenedor."""
+    cliente = docker.from_env()
+    contenedores = cliente.containers.list(filters={"label": f"com.docker.compose.project={PROYECTO}"})
+
+    def una(c):
+        try:
+            return c.name, c.stats(stream=False, one_shot=True)  # sin esperar una segunda muestra
+        except Exception:
+            return c.name, None
+
+    lineas = [
+        "# TYPE container_cpu_usage_seconds_total counter",
+        "# TYPE container_memory_working_set_bytes gauge",
+    ]
+    for nombre, st in _pool_stats.map(una, contenedores):
+        if not st:
+            continue
+        cpu = st["cpu_stats"]["cpu_usage"]["total_usage"] / 1e9
+        mem = st["memory_stats"]
+        ram = mem.get("usage", 0) - mem.get("stats", {}).get("inactive_file", 0)
+        lineas.append(f'container_cpu_usage_seconds_total{{name="{nombre}"}} {cpu}')
+        lineas.append(f'container_memory_working_set_bytes{{name="{nombre}"}} {ram}')
+    return "\n".join(lineas) + "\n"
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path not in ("/estado", "/health"):
+        if self.path == "/metrics":
+            cuerpo, tipo = metricas().encode(), "text/plain; version=0.0.4"
+        elif self.path in ("/estado", "/health"):
+            cuerpo, tipo = json.dumps(estado() if self.path == "/estado" else {"status": "ok"}).encode(), "application/json"
+        else:
             self.send_error(404)
             return
-        cuerpo = json.dumps(estado() if self.path == "/estado" else {"status": "ok"}).encode()
         self.send_response(200)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", tipo)
         self.end_headers()
         self.wfile.write(cuerpo)
 
