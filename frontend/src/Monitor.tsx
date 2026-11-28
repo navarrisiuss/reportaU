@@ -133,7 +133,10 @@ export function Monitor() {
         <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-4 border-b border-gray-100 dark:border-gray-700/60">
           <h2 className="font-bold text-gray-900 dark:text-white">Réplicas de aplicación</h2>
           <span className="text-xs text-gray-500 dark:text-gray-400">
-            Health check /health por los balanceadores · % = peticiones atendidas · circuitos ({estado.gateway.nodo}): reportes {estado.gateway.circuitos.reportes}, auditoría {estado.gateway.circuitos.auditoria}
+            Health check /health por los balanceadores · % = peticiones atendidas · circuitos ({estado.gateway.nodo}):{' '}
+            {Object.entries(estado.gateway.circuitos).map(([c, e]) => (
+              <span key={c} className={e === 'CERRADO' ? '' : 'font-bold text-rose-600'}>{c} {e} </span>
+            ))}
           </span>
         </div>
         <div className="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-gray-100 dark:divide-gray-700/60">

@@ -68,11 +68,14 @@ async function llamarUnaVez(servicio: string, url: string, init?: RequestInit): 
   return { cuerpo, nodo: res.headers.get("x-nodo") };
 }
 
-// Circuit breaker por servicio: si en la ventana de 10 s falla >= 50 % de al menos 10
-// llamadas, se abre y responde 503 de inmediato durante 10 s; luego deja pasar una de prueba.
-// Los 4xx son errores de negocio, no cuentan como fallo del servicio.
+// Circuit breaker por servicio y tipo de operación: si en la ventana de 10 s falla >= 50 %
+// de al menos 10 llamadas, se abre y responde 503 de inmediato durante 10 s; luego deja
+// pasar una de prueba. Los 4xx son errores de negocio, no cuentan como fallo.
+// Lecturas y escrituras van separadas: durante un failover de PostgreSQL fallan solo las
+// escrituras, y las lecturas (servidas por la réplica) no deben quedar bloqueadas.
 const breakers: Record<string, CircuitBreaker<[string, string, RequestInit?], Respuesta>> = {};
-for (const servicio of ["reportes", "auditoria"]) {
+const CIRCUITOS = ["reportes:lectura", "reportes:escritura", "auditoria:lectura", "auditoria:escritura"];
+for (const circuito of CIRCUITOS) {
   const b = new CircuitBreaker(llamarUnaVez, {
     timeout: false, // el timeout ya lo aplica AbortSignal en cada intento
     errorThresholdPercentage: 50,
@@ -81,15 +84,16 @@ for (const servicio of ["reportes", "auditoria"]) {
     resetTimeout: 10_000,
     errorFilter: (err: unknown) => err instanceof ServicioError && err.status < 500,
   });
-  b.on("open", () => console.warn(`[gateway] circuit breaker de ${servicio} ABIERTO`));
-  b.on("halfOpen", () => console.warn(`[gateway] circuit breaker de ${servicio} SEMIABIERTO`));
-  b.on("close", () => console.warn(`[gateway] circuit breaker de ${servicio} CERRADO`));
-  breakers[servicio] = b;
+  b.on("open", () => console.warn(`[gateway] circuit breaker de ${circuito} ABIERTO`));
+  b.on("halfOpen", () => console.warn(`[gateway] circuit breaker de ${circuito} SEMIABIERTO`));
+  b.on("close", () => console.warn(`[gateway] circuit breaker de ${circuito} CERRADO`));
+  breakers[circuito] = b;
 }
 
-function estadoBreaker(servicio: string) {
-  const b = breakers[servicio];
-  return b.opened ? "ABIERTO" : b.halfOpen ? "SEMIABIERTO" : "CERRADO";
+function estadoCircuitos() {
+  return Object.fromEntries(
+    CIRCUITOS.map((c) => [c, breakers[c].opened ? "ABIERTO" : breakers[c].halfOpen ? "SEMIABIERTO" : "CERRADO"]),
+  );
 }
 
 const BACKOFF_MS = [100, 200, 400];
@@ -98,9 +102,10 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // Solo se reintentan errores de red, timeouts y 502/503/504; nunca 4xx.
 // Es seguro porque el gateway fija los ids antes del primer intento (escrituras idempotentes).
 async function llamar(servicio: string, url: string, init?: RequestInit): Promise<Respuesta> {
+  const tipo = (init?.method ?? "GET") === "GET" ? "lectura" : "escritura";
   for (let intento = 0; ; intento++) {
     try {
-      return await breakers[servicio].fire(servicio, url, init);
+      return await breakers[`${servicio}:${tipo}`].fire(servicio, url, init);
     } catch (err) {
       if ((err as { code?: string }).code === "EOPENBREAKER") {
         throw new ServicioError(servicio, 503, null, "circuit breaker abierto");
@@ -154,7 +159,7 @@ app.get("/health", (_req, res) => {
     status: "ok",
     servicio: "gateway",
     nodo: NODO,
-    circuitos: { reportes: estadoBreaker("reportes"), auditoria: estadoBreaker("auditoria") },
+    circuitos: estadoCircuitos(),
   });
 });
 
@@ -408,7 +413,7 @@ app.get("/api/estado", async (_req, res) => {
     const estado = await r.json();
     res.json({
       ...estado,
-      gateway: { nodo: NODO, circuitos: { reportes: estadoBreaker("reportes"), auditoria: estadoBreaker("auditoria") } },
+      gateway: { nodo: NODO, circuitos: estadoCircuitos() },
     });
   } catch (err) {
     res.status(503).json({ error: "MONITOR_NO_DISPONIBLE", detalles: (err as Error).message });
