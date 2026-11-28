@@ -400,6 +400,20 @@ services:
     depends_on: [prometheus]
     networks: [monitoring_net]
 
+  # ─── Pruebas de carga (perfil "pruebas": no se levanta con docker compose up) ─
+  # docker compose run --rm k6 run -o experimental-prometheus-rw /scripts/e3-sobrecarga.js
+  k6:
+    image: grafana/k6:0.55.0
+    profiles: [pruebas]
+    environment:
+      - BASE_URL=http://lb-edge:8080
+      - K6_PROMETHEUS_RW_SERVER_URL=http://prometheus:9090/api/v1/write
+      - K6_PROMETHEUS_RW_TREND_STATS=p(95),p(99),avg,max
+    volumes:
+      - ./pruebas/k6:/scripts:ro
+      - ./pruebas/resultados:/resultados
+    networks: [frontend_net, monitoring_net]
+
 networks:
   frontend_net:
     driver: bridge
