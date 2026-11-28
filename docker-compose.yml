@@ -1,87 +1,147 @@
 name: reportau
 
+# Réplicas declaradas explícitamente (gateway-1, reportes-2, ...) para que cada una tenga
+# un nombre estable: lo usan HAProxy, el monitor de salud y los scripts de caos (docker kill reportes-2).
+# Ninguna usa IP fija: todo se resuelve por nombre con el DNS interno de Docker.
+
+x-gateway: &gateway
+  build: ./gateway
+  image: reportau/gateway
+  restart: unless-stopped
+  environment:
+    - PORT=3000
+    - REPORTES_URL=http://lb-interno:8001
+    - AUDITORIA_URL=http://lb-interno:8002
+  healthcheck:
+    test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+    interval: 5s
+    timeout: 3s
+    retries: 3
+  depends_on:
+    lb-interno:
+      condition: service_started
+  networks: [frontend_net, services_net]
+
+x-reportes: &reportes
+  build: ./reportes
+  image: reportau/reportes
+  restart: unless-stopped
+  environment:
+    - DATABASE_URL=postgresql://reportau_user:reportau_pass@postgres:5432/reportau_db
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+    interval: 5s
+    timeout: 3s
+    retries: 3
+  depends_on:
+    postgres:
+      condition: service_healthy
+  networks: [services_net, data_net]
+
+x-auditoria: &auditoria
+  build: ./auditoria
+  image: reportau/auditoria
+  restart: unless-stopped
+  environment:
+    - MONGO_URI=mongodb://mongo:27017
+    - MONGO_DB=reportau_audit
+  healthcheck:
+    test: ["CMD", "curl", "-fsS", "http://localhost:8002/health"]
+    interval: 5s
+    timeout: 3s
+    retries: 3
+  depends_on:
+    mongo:
+      condition: service_healthy
+  networks: [services_net, data_net]
+
+x-haproxy-health: &haproxy-health
+  test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8404/stats"]
+  interval: 5s
+  timeout: 3s
+  retries: 3
+
 services:
-  gateway:
-    build: ./gateway
-    container_name: gateway
-    hostname: gateway
-    ports:
-      - "8080:3000"
-    environment:
-      - PORT=3000
-      - REPORTES_URL=http://reportes:8001
-      - AUDITORIA_URL=http://auditoria:8002
-    depends_on:
-      reportes:
-        condition: service_healthy
-      auditoria:
-        condition: service_healthy
-    networks:
-      frontend_net:
-        ipv4_address: 172.20.0.10
-      backend_net:
-        ipv4_address: 172.21.0.10
-
-  reportes:
-    build: ./reportes
-    container_name: reportes
-    hostname: reportes
-    expose:
-      - "8001"
-    environment:
-      - DATABASE_URL=postgresql://reportau_user:reportau_pass@postgres:5432/reportau_db
-    depends_on:
-      postgres:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-    networks:
-      backend_net:
-        ipv4_address: 172.21.0.11
-
+  # ─── Entrada ───────────────────────────────────────────────────────────────
   frontend:
     build: ./frontend
     container_name: frontend
     hostname: frontend
+    restart: unless-stopped
     ports:
       - "8090:80"
     depends_on:
-      gateway:
+      lb-edge:
         condition: service_started
-    networks:
-      frontend_net:
-        ipv4_address: 172.20.0.20
+    networks: [frontend_net]
 
-  auditoria:
-    build: ./auditoria
-    container_name: auditoria
-    hostname: auditoria
-    expose:
-      - "8002"
-    environment:
-      - MONGO_URI=mongodb://mongo:27017
-      - MONGO_DB=reportau_audit
-    depends_on:
-      mongo:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:8002/health"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-    networks:
-      backend_net:
-        ipv4_address: 172.21.0.12
+  lb-edge:
+    image: haproxy:2.9-alpine
+    container_name: lb-edge
+    hostname: lb-edge
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./haproxy/lb-edge.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    healthcheck: *haproxy-health
+    networks: [frontend_net, monitoring_net]
 
+  # ─── Módulo A: gateway (×2) ────────────────────────────────────────────────
+  gateway-1:
+    <<: *gateway
+    container_name: gateway-1
+    hostname: gateway-1
+  gateway-2:
+    <<: *gateway
+    container_name: gateway-2
+    hostname: gateway-2
+
+  # ─── Balanceador interno ──────────────────────────────────────────────────
+  lb-interno:
+    image: haproxy:2.9-alpine
+    container_name: lb-interno
+    hostname: lb-interno
+    restart: unless-stopped
+    volumes:
+      - ./haproxy/lb-interno.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    healthcheck: *haproxy-health
+    networks: [services_net, monitoring_net]
+
+  # ─── Módulo B: reportes (×3) ──────────────────────────────────────────────
+  reportes-1:
+    <<: *reportes
+    container_name: reportes-1
+    hostname: reportes-1
+  reportes-2:
+    <<: *reportes
+    container_name: reportes-2
+    hostname: reportes-2
+  reportes-3:
+    <<: *reportes
+    container_name: reportes-3
+    hostname: reportes-3
+
+  # ─── Módulo C: auditoría (×3) ─────────────────────────────────────────────
+  auditoria-1:
+    <<: *auditoria
+    container_name: auditoria-1
+    hostname: auditoria-1
+  auditoria-2:
+    <<: *auditoria
+    container_name: auditoria-2
+    hostname: auditoria-2
+  auditoria-3:
+    <<: *auditoria
+    container_name: auditoria-3
+    hostname: auditoria-3
+
+  # ─── Datos ─────────────────────────────────────────────────────────────────
   postgres:
     image: postgres:16-alpine
     container_name: postgres
     hostname: postgres
-    expose:
-      - "5432"
+    restart: unless-stopped
     environment:
       - POSTGRES_USER=reportau_user
       - POSTGRES_PASSWORD=reportau_pass
@@ -94,26 +154,21 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
-    networks:
-      backend_net:
-        ipv4_address: 172.21.0.20
+    networks: [data_net]
 
   mongo:
     image: mongo:7
     container_name: mongo
     hostname: mongo
-    expose:
-      - "27017"
+    restart: unless-stopped
     volumes:
       - mongo_data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
       interval: 5s
       timeout: 5s
       retries: 5
-    networks:
-      backend_net:
-        ipv4_address: 172.21.0.21
+    networks: [data_net]
 
 networks:
   frontend_net:
@@ -121,12 +176,23 @@ networks:
     ipam:
       config:
         - subnet: 172.20.0.0/24
-  backend_net:
+  services_net:
     driver: bridge
     internal: true
     ipam:
       config:
         - subnet: 172.21.0.0/24
+  data_net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.22.0.0/24
+  monitoring_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.23.0.0/24
 
 volumes:
   pg_data:

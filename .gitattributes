@@ -1,0 +1,9 @@
+# Archivos que se montan dentro de contenedores Linux: siempre con LF.
+*.sh    text eol=lf
+*.cfg   text eol=lf
+*.conf  text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.js    text eol=lf
+*.sql   text eol=lf
+*.py    text eol=lf

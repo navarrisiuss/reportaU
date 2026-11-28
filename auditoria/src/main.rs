@@ -7,8 +7,8 @@ use std::time::Instant;
 
 use axum::{
     extract::{Query, State},
-    http::StatusCode,
-    response::IntoResponse,
+    http::{HeaderValue, StatusCode},
+    response::{IntoResponse, Response},
     routing::{get, post},
     Json, Router,
 };
@@ -40,6 +40,8 @@ struct NuevoEventoReq {
     ip_origen: String,
     #[serde(default = "default_nodo_origen")]
     nodo_origen: String,
+    #[serde(default)]
+    nodo_reportes: Option<String>,
     recibido_en: Option<String>,
 }
 
@@ -66,6 +68,8 @@ struct EventoAuditoria {
     hash: String,
     ip_origen: String,
     nodo_origen: String,
+    #[serde(default)]
+    nodo_reportes: Option<String>,
     nodo_auditor: String,
     recibido_en: Option<String>,
     registrado_en: String,
@@ -96,9 +100,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         nodo: nodo.clone(),
     });
 
+    // Cada réplica se identifica en la cabecera X-Nodo.
+    let nodo_header = HeaderValue::from_str(&nodo).unwrap_or(HeaderValue::from_static("auditoria"));
     let app = Router::new()
         .route("/health", get(health))
         .route("/eventos", post(crear_evento).get(listar_eventos))
+        .layer(axum::middleware::map_response(
+            move |mut res: Response| {
+                let nodo = nodo_header.clone();
+                async move {
+                    res.headers_mut().insert("x-nodo", nodo);
+                    res
+                }
+            },
+        ))
         .with_state(state);
 
     let addr = format!("0.0.0.0:{}", port);
@@ -177,6 +192,7 @@ async fn crear_evento(
         hash: hash.clone(),
         ip_origen: input.ip_origen,
         nodo_origen: input.nodo_origen,
+        nodo_reportes: input.nodo_reportes,
         nodo_auditor: state.nodo.clone(),
         recibido_en: input.recibido_en,
         registrado_en: registrado_dt.to_rfc3339(),

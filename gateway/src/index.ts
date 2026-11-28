@@ -44,7 +44,8 @@ class ServicioError extends Error {
   }
 }
 
-async function llamar(servicio: string, url: string, init?: RequestInit): Promise<any> {
+// Devuelve el cuerpo JSON y el nombre de la réplica que respondió (cabecera X-Nodo).
+async function llamar(servicio: string, url: string, init?: RequestInit): Promise<{ cuerpo: any; nodo: string | null }> {
   let res: globalThis.Response;
   try {
     res = await fetch(url, {
@@ -59,7 +60,7 @@ async function llamar(servicio: string, url: string, init?: RequestInit): Promis
   if (!res.ok) {
     throw new ServicioError(servicio, res.status, cuerpo, JSON.stringify(cuerpo));
   }
-  return cuerpo;
+  return { cuerpo, nodo: res.headers.get("x-nodo") };
 }
 
 function ipCliente(req: Request): string {
@@ -91,20 +92,15 @@ function responderError(res: Response, err: unknown) {
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: "100kb" }));
+app.use((_req, res, next) => {
+  res.setHeader("X-Nodo", NODO);
+  next();
+});
 
-app.get("/health", async (_req, res) => {
-  const [reportes, auditoria] = await Promise.all(
-    [
-      ["reportes", `${REPORTES_URL}/health`],
-      ["auditoria", `${AUDITORIA_URL}/health`],
-    ].map(([nombre, url]) =>
-      llamar(nombre, url)
-        .then(() => "ok")
-        .catch(() => "caido"),
-    ),
-  );
-  const ok = reportes === "ok" && auditoria === "ok";
-  res.status(ok ? 200 : 503).json({ status: ok ? "ok" : "degradado", nodo: NODO, servicios: { reportes, auditoria } });
+// Liveness: solo indica que este proceso responde. No depende de reportes/auditoría,
+// así una caída aguas abajo no saca a todos los gateways del pool de lb-edge.
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok", servicio: "gateway", nodo: NODO });
 });
 
 app.post("/api/reportes", async (req, res) => {
@@ -120,11 +116,12 @@ app.post("/api/reportes", async (req, res) => {
 
   // 1) Módulo B: persistir el reporte en PostgreSQL (síncrono, obligatorio).
   let creado: { id: string; estado: string; creado_en: string };
+  let nodoReportes: string | null;
   try {
-    creado = await llamar("reportes", `${REPORTES_URL}/reportes`, {
+    ({ cuerpo: creado, nodo: nodoReportes } = await llamar("reportes", `${REPORTES_URL}/reportes`, {
       method: "POST",
       body: JSON.stringify(req.body),
-    });
+    }));
   } catch (err) {
     responderError(res, err);
     return;
@@ -133,8 +130,9 @@ app.post("/api/reportes", async (req, res) => {
   // 2) Módulo C: registrar la traza en MongoDB. Si falla, el reporte ya quedó guardado.
   let auditoria: "REGISTRADA" | "PENDIENTE" = "REGISTRADA";
   let hash: string | undefined;
+  let nodoAuditoria: string | null = null;
   try {
-    const evento = await llamar("auditoria", `${AUDITORIA_URL}/eventos`, {
+    const { cuerpo: evento, nodo } = await llamar("auditoria", `${AUDITORIA_URL}/eventos`, {
       method: "POST",
       body: JSON.stringify({
         reporte_id: creado.id,
@@ -142,16 +140,23 @@ app.post("/api/reportes", async (req, res) => {
         payload: req.body,
         ip_origen: ipCliente(req),
         nodo_origen: NODO,
+        nodo_reportes: nodoReportes,
         recibido_en: recibidoEn,
       }),
     });
     hash = evento.hash;
+    nodoAuditoria = nodo;
   } catch (err) {
     auditoria = "PENDIENTE";
     console.error(`[gateway] auditoría pendiente para ${creado.id}: ${(err as Error).message}`);
   }
 
-  res.status(201).json({ ...creado, auditoria, hash });
+  res.status(201).json({
+    ...creado,
+    auditoria,
+    hash,
+    nodos: { gateway: NODO, reportes: nodoReportes, auditoria: nodoAuditoria },
+  });
 });
 
 app.get("/api/reportes", async (req, res) => {
@@ -160,7 +165,7 @@ app.get("/api/reportes", async (req, res) => {
     if (typeof req.query.categoria === "string") params.set("categoria", req.query.categoria);
     if (typeof req.query.estado === "string") params.set("estado", req.query.estado);
     const qs = params.toString() ? `?${params}` : "";
-    res.json(await llamar("reportes", `${REPORTES_URL}/reportes${qs}`));
+    res.json((await llamar("reportes", `${REPORTES_URL}/reportes${qs}`)).cuerpo);
   } catch (err) {
     responderError(res, err);
   }
@@ -176,11 +181,12 @@ app.patch("/api/reportes/:id/estado", async (req, res) => {
 
   // 1) Módulo B: aplicar la transición de estado en PostgreSQL.
   let resultado: { id: string; estado: string; estado_anterior?: string };
+  let nodoReportes: string | null;
   try {
-    resultado = await llamar("reportes", `${REPORTES_URL}/reportes/${id}/estado`, {
+    ({ cuerpo: resultado, nodo: nodoReportes } = await llamar("reportes", `${REPORTES_URL}/reportes/${id}/estado`, {
       method: "PATCH",
       body: JSON.stringify({ estado: req.body.estado }),
-    });
+    }));
   } catch (err) {
     responderError(res, err);
     return;
@@ -189,8 +195,9 @@ app.patch("/api/reportes/:id/estado", async (req, res) => {
   // 2) Módulo C: registrar la traza del cambio. Si falla, el cambio ya quedó aplicado.
   let auditoria: "REGISTRADA" | "PENDIENTE" = "REGISTRADA";
   let hash: string | undefined;
+  let nodoAuditoria: string | null = null;
   try {
-    const evento = await llamar("auditoria", `${AUDITORIA_URL}/eventos`, {
+    const { cuerpo: evento, nodo } = await llamar("auditoria", `${AUDITORIA_URL}/eventos`, {
       method: "POST",
       body: JSON.stringify({
         reporte_id: resultado.id,
@@ -202,22 +209,29 @@ app.patch("/api/reportes/:id/estado", async (req, res) => {
         },
         ip_origen: ipCliente(req),
         nodo_origen: NODO,
+        nodo_reportes: nodoReportes,
         recibido_en: recibidoEn,
       }),
     });
     hash = evento.hash;
+    nodoAuditoria = nodo;
   } catch (err) {
     auditoria = "PENDIENTE";
     console.error(`[gateway] auditoría pendiente para ${resultado.id}: ${(err as Error).message}`);
   }
 
-  res.json({ ...resultado, auditoria, hash });
+  res.json({
+    ...resultado,
+    auditoria,
+    hash,
+    nodos: { gateway: NODO, reportes: nodoReportes, auditoria: nodoAuditoria },
+  });
 });
 
 app.get("/api/reportes/:id/auditoria", async (req, res) => {
   try {
     const id = encodeURIComponent(req.params.id);
-    res.json(await llamar("auditoria", `${AUDITORIA_URL}/eventos?reporte_id=${id}`));
+    res.json((await llamar("auditoria", `${AUDITORIA_URL}/eventos?reporte_id=${id}`)).cuerpo);
   } catch (err) {
     responderError(res, err);
   }

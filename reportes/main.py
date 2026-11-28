@@ -1,16 +1,18 @@
-﻿"""Módulo B: Servicio de Reportes (Python + FastAPI + PostgreSQL)."""
+"""Módulo B: Servicio de Reportes (Python + FastAPI + PostgreSQL)."""
 
 import os
+import socket
 import uuid
 from datetime import datetime, timezone
 from typing import Literal, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, EmailStr, Field, model_validator
 from sqlalchemy import Boolean, DateTime, String, Text, create_engine, select, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
+NODO = os.getenv("NODO_NOMBRE", socket.gethostname())
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://reportau_user:reportau_pass@postgres:5432/reportau_db")
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
@@ -86,6 +88,14 @@ class ReporteConCambio(ReporteDetalle):
 app = FastAPI(title="ReportaU - Servicio de Reportes")
 
 
+@app.middleware("http")
+async def identificar_nodo(request: Request, call_next):
+    # Cada réplica se identifica para que el gateway y el frontend sepan quién atendió.
+    respuesta = await call_next(request)
+    respuesta.headers["X-Nodo"] = NODO
+    return respuesta
+
+
 @app.get("/health")
 def health():
     try:
@@ -93,7 +103,7 @@ def health():
             conn.execute(text("SELECT 1"))
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"PostgreSQL no disponible: {exc}")
-    return {"status": "ok", "servicio": "reportes", "bd": "postgresql"}
+    return {"status": "ok", "servicio": "reportes", "bd": "postgresql", "nodo": NODO}
 
 
 @app.post("/reportes", status_code=201, response_model=ReporteCreado)
