@@ -7,6 +7,8 @@
   que cambia el primario.
 - Si auditoría no responde, los eventos quedan en cola y se reintentan con backoff,
   para no perder la evidencia de una caída justo cuando más importa.
+- Expone GET /estado (:8003) con la foto actual del sistema para el monitor de salud:
+  contenedores, pools de los balanceadores, miembros de Patroni y de cada replica set.
 """
 
 import json
@@ -17,6 +19,7 @@ import threading
 import time
 import urllib.request
 from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import docker
 from pymongo import MongoClient
@@ -30,6 +33,7 @@ MONGO_RS = {
     "shard2": "s2-1:27017,s2-2:27017,s2-3:27017",
 }
 INTERVALO_S = 2
+BALANCEADORES = ["lb-edge", "lb-interno", "haproxy-pg"]
 
 ACCIONES = {"die", "kill", "oom", "stop", "start", "restart", "health_status: unhealthy", "health_status: healthy"}
 
@@ -131,12 +135,17 @@ def lider_patroni() -> str | None:
     return None
 
 
+# Un cliente por replica set: el driver monitorea a cada miembro (heartbeat de 1 s).
+clientes_rs = {
+    rs: MongoClient(f"mongodb://{hosts}/?replicaSet={rs}", serverSelectionTimeoutMS=2000, heartbeatFrequencyMS=1000)
+    for rs, hosts in MONGO_RS.items()
+}
+cliente_mongos = MongoClient("mongodb://mongos-1:27017,mongos-2:27017/", serverSelectionTimeoutMS=2000)
+
+
 def vigilar_primarios() -> None:
     """Registra un evento 'failover' cuando cambia el primario de un clúster."""
-    clientes = {
-        rs: MongoClient(f"mongodb://{hosts}/?replicaSet={rs}", serverSelectionTimeoutMS=2000, heartbeatFrequencyMS=1000)
-        for rs, hosts in MONGO_RS.items()
-    }
+    clientes = clientes_rs
     anteriores: dict[str, str | None] = {}
     while True:
         actuales = {"postgres": lider_patroni()}
@@ -158,7 +167,100 @@ def vigilar_primarios() -> None:
         time.sleep(INTERVALO_S)
 
 
+# ─── Estado para el monitor de salud ──────────────────────────────────────────
+
+def stats_balanceador(nombre: str) -> list[dict]:
+    with urllib.request.urlopen(f"http://{nombre}:8404/stats;csv", timeout=2) as r:
+        lineas = r.read().decode().splitlines()
+    cabecera = lineas[0].lstrip("# ").split(",")
+    filas = [dict(zip(cabecera, linea.split(","))) for linea in lineas[1:] if linea]
+    return [
+        {
+            "backend": f["pxname"],
+            "servidor": f["svname"],
+            "estado": f["status"],  # UP, DOWN, "UP 1/3" (bajando), "MAINT (resolution)"...
+            "peticiones": int(f["stot"] or 0),
+            "activas": int(f["scur"] or 0),
+        }
+        for f in filas
+        if f["svname"] not in ("FRONTEND", "BACKEND")
+    ]
+
+
+def miembros_patroni() -> list[dict]:
+    for nodo in PATRONI:
+        try:
+            with urllib.request.urlopen(f"http://{nodo}/cluster", timeout=2) as r:
+                return [
+                    {"nodo": m["name"], "rol": m["role"], "estado": m["state"], "lag": m.get("lag")}
+                    for m in json.load(r)["members"]
+                ]
+        except Exception:
+            continue
+    return []
+
+
+def miembros_rs(rs: str) -> list[dict]:
+    tipos = {"RSPrimary": "PRIMARIO", "RSSecondary": "SECUNDARIO"}
+    servidores = {
+        f"{host}:{puerto}": sd.server_type_name
+        for (host, puerto), sd in clientes_rs[rs].topology_description.server_descriptions().items()
+    }
+    return [{"nodo": h.split(":")[0], "rol": tipos.get(servidores.get(h, ""), "CAÍDO")} for h in MONGO_RS[rs].split(",")]
+
+
+def distribucion_shards() -> dict[str, int]:
+    try:
+        docs = cliente_mongos.reportau_audit.eventos_auditoria.aggregate([{"$collStats": {"count": {}}}])
+        return {d["shard"]: d["count"] for d in docs}
+    except Exception:
+        return {}
+
+
+def estado() -> dict:
+    cliente = docker.from_env()
+    contenedores = []
+    for c in cliente.containers.list(all=True, filters={"label": f"com.docker.compose.project={PROYECTO}"}):
+        salud = c.attrs["State"].get("Health", {}).get("Status")
+        contenedores.append({
+            "nombre": c.name,
+            "servicio": c.labels.get("com.docker.compose.service"),
+            "estado": c.status,
+            "salud": salud,
+        })
+    balanceadores = {}
+    for lb in BALANCEADORES:
+        try:
+            balanceadores[lb] = stats_balanceador(lb)
+        except Exception:
+            balanceadores[lb] = None  # el propio balanceador está caído
+    return {
+        "generado_en": ahora(),
+        "contenedores": sorted(contenedores, key=lambda c: c["nombre"]),
+        "balanceadores": balanceadores,
+        "postgres": miembros_patroni(),
+        "mongo": {rs: miembros_rs(rs) for rs in MONGO_RS},
+        "shards": distribucion_shards(),
+    }
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path not in ("/estado", "/health"):
+            self.send_error(404)
+            return
+        cuerpo = json.dumps(estado() if self.path == "/estado" else {"status": "ok"}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(cuerpo)
+
+    def log_message(self, *args):
+        pass
+
+
 if __name__ == "__main__":
+    threading.Thread(target=ThreadingHTTPServer(("0.0.0.0", 8003), Handler).serve_forever, daemon=True).start()
     print(f"[monitor] auditando contenedores del proyecto '{PROYECTO}' -> {AUDITORIA_URL}", flush=True)
     threading.Thread(target=enviar, daemon=True).start()
     threading.Thread(target=vigilar_primarios, daemon=True).start()

@@ -12,6 +12,7 @@ x-gateway: &gateway
     - PORT=3000
     - REPORTES_URL=http://lb-interno:8001
     - AUDITORIA_URL=http://lb-interno:8002
+    - MONITOR_URL=http://docker-monitor:8003
   healthcheck:
     test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
     interval: 5s
@@ -202,7 +203,9 @@ services:
     depends_on:
       lb-interno:
         condition: service_started
-    networks: [services_net, data_net]
+    # services_net: envía a auditoría y atiende /estado al gateway; data_net: Patroni y
+    # replica sets; monitoring_net: estadísticas de lb-edge.
+    networks: [services_net, data_net, monitoring_net]
 
   # ─── Datos ─────────────────────────────────────────────────────────────────
   # PostgreSQL 16 + Patroni: primario y réplica con streaming asíncrono.

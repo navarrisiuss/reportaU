@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { IntegridadBadge, PanelIntegridad, ProblemasIntegridad, type Verificacion } from './Integridad'
+import { Monitor } from './Monitor'
+import { Rafagas } from './Rafagas'
 
 const CATEGORIAS = ['INFRAESTRUCTURA', 'DOCENTE', 'ADMINISTRATIVO', 'SERVICIOS', 'OTRO'] as const
 const ESTADOS = ['RECIBIDO', 'EN_REVISION', 'RESUELTO', 'RECHAZADO'] as const
@@ -30,6 +32,7 @@ type Evento = {
   hash: string
   ip_origen: string
   nodo_origen: string
+  nodo_reportes?: string | null
   nodo_auditor: string
   recibido_en: string | null
   registrado_en: string | null
@@ -38,6 +41,13 @@ type Evento = {
 }
 
 type Aviso = { tipo: 'ok' | 'error'; texto: string } | null
+
+const VISTAS = [
+  { id: 'operacion', titulo: 'Operación' },
+  { id: 'historial', titulo: 'Historial y trazabilidad' },
+  { id: 'monitor', titulo: 'Monitor de salud' },
+] as const
+type Vista = typeof VISTAS[number]['id']
 
 const formularioVacio = {
   categoria: 'INFRAESTRUCTURA',
@@ -237,6 +247,12 @@ function App() {
   const [cambiando, setCambiando] = useState<Record<string, boolean>>({})
   const [charCount, setCharCount] = useState(0)
   const [pagina, setPagina] = useState(1)
+  // La pestaña activa se refleja en la URL (#monitor) para poder enlazarla directamente.
+  const [vista, setVistaEstado] = useState<Vista>(() => VISTAS.find(v => `#${v.id}` === window.location.hash)?.id ?? 'operacion')
+  function setVista(v: Vista) {
+    setVistaEstado(v)
+    window.history.replaceState(null, '', `#${v}`)
+  }
 
   async function cargarReportes(cat = filtroCat, est = filtroEst) {
     setCargando(true)
@@ -278,7 +294,7 @@ function App() {
       }
       setAviso({
         tipo: 'ok',
-        texto: `✓ Reporte #${cuerpo.id.slice(0, 8)} registrado correctamente`,
+        texto: `✓ Reporte #${cuerpo.id.slice(0, 8)} registrado · atendido por ${cuerpo.nodos?.gateway} → ${cuerpo.nodos?.reportes} → ${cuerpo.nodos?.auditoria ?? 'auditoría pendiente'}`,
       })
       setForm(formularioVacio)
       setCharCount(0)
@@ -402,7 +418,22 @@ function App() {
           </div>
         </header>
 
-        {/* ── Main grid ── */}
+        {/* ── Pestañas ── */}
+        <nav className="mb-6 inline-flex gap-1 p-1 rounded-xl bg-white dark:bg-gray-800/80 ring-1 ring-gray-200 dark:ring-gray-700/60 shadow-sm">
+          {VISTAS.map(v => (
+            <button
+              key={v.id}
+              type="button"
+              onClick={() => { setVista(v.id); if (v.id === 'historial') cargarReportes() }}
+              className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${vista === v.id ? 'bg-blue-600 text-white shadow' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'}`}
+            >
+              {v.titulo}
+            </button>
+          ))}
+        </nav>
+
+        {/* ── Vista 1: operación ── */}
+        {vista === 'operacion' && (
         <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
 
           {/* ── Formulario (col 1-2) ── */}
@@ -548,8 +579,15 @@ function App() {
             </div>
           </section>
 
-          {/* ── Lista de reportes (col 3-5) ── */}
-          <section className="xl:col-span-3 space-y-4">
+          <section className="xl:col-span-3">
+            <Rafagas onTerminar={() => cargarReportes()} />
+          </section>
+        </div>
+        )}
+
+        {/* ── Vista 2: historial y trazabilidad ── */}
+        {vista === 'historial' && (
+          <section className="space-y-4">
             <PanelIntegridad />
             <div className="bg-white dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl shadow-sm ring-1 ring-gray-200 dark:ring-gray-700/60 overflow-hidden">
 
@@ -736,10 +774,13 @@ function App() {
                                           <span className="font-semibold text-gray-500 dark:text-gray-400">IP origen</span>
                                           <span className="text-gray-700 dark:text-gray-300 font-mono">{ev.ip_origen}</span>
                                           <span className="font-semibold text-gray-500 dark:text-gray-400">Nodos</span>
-                                          <span className="text-gray-700 dark:text-gray-300">
-                                            <span className="font-mono">{ev.nodo_origen}</span>
-                                            <span className="mx-1 text-gray-400">→</span>
-                                            <span className="font-mono">{ev.nodo_auditor}</span>
+                                          <span className="flex flex-wrap items-center gap-1">
+                                            {[ev.nodo_origen, ev.nodo_reportes, ev.nodo_auditor].filter(Boolean).map((n, j, arr) => (
+                                              <span key={j} className="inline-flex items-center gap-1">
+                                                <span className={`px-1.5 py-0.5 rounded font-mono text-[10px] font-semibold ${n!.startsWith('gateway') ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' : n!.startsWith('reportes') ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300'}`}>{n}</span>
+                                                {j < arr.length - 1 && <span className="text-gray-400">→</span>}
+                                              </span>
+                                            ))}
                                           </span>
                                           <span className="font-semibold text-gray-500 dark:text-gray-400">Registrado</span>
                                           <span className="text-gray-700 dark:text-gray-300">{fecha(ev.registrado_en)}</span>
@@ -784,7 +825,10 @@ function App() {
               </div>
             </div>
           </section>
-        </div>
+        )}
+
+        {/* ── Vista 3: monitor de salud ── */}
+        {vista === 'monitor' && <Monitor />}
 
         {/* ── Footer ── */}
         <footer className="mt-10 text-center text-xs text-gray-400 dark:text-gray-600">

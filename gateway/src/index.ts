@@ -14,6 +14,7 @@ const REPORTES_URL = process.env.REPORTES_URL ?? "http://reportes:8001";
 const AUDITORIA_URL = process.env.AUDITORIA_URL ?? "http://auditoria:8002";
 const TIMEOUT_MS = Number(process.env.TIMEOUT_MS ?? 3000);
 const NODO = process.env.NODO_NOMBRE ?? os.hostname();
+const MONITOR_URL = process.env.MONITOR_URL ?? "http://docker-monitor:8003";
 
 const nuevoReporteSchema = {
   type: "object",
@@ -396,6 +397,21 @@ app.get("/api/integridad", async (_req, res) => {
     });
   } catch (err) {
     responderError(res, err);
+  }
+});
+
+// Estado del sistema para el monitor de salud (lo arma docker-monitor). No pasa por el
+// circuit breaker: es observabilidad, no parte del camino crítico de las transacciones.
+app.get("/api/estado", async (_req, res) => {
+  try {
+    const r = await fetch(`${MONITOR_URL}/estado`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const estado = await r.json();
+    res.json({
+      ...estado,
+      gateway: { nodo: NODO, circuitos: { reportes: estadoBreaker("reportes"), auditoria: estadoBreaker("auditoria") } },
+    });
+  } catch (err) {
+    res.status(503).json({ error: "MONITOR_NO_DISPONIBLE", detalles: (err as Error).message });
   }
 });
 
