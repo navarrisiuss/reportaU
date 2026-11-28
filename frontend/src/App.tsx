@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { IntegridadBadge, PanelIntegridad, ProblemasIntegridad, type Verificacion } from './Integridad'
 
 const CATEGORIAS = ['INFRAESTRUCTURA', 'DOCENTE', 'ADMINISTRATIVO', 'SERVICIOS', 'OTRO'] as const
 const ESTADOS = ['RECIBIDO', 'EN_REVISION', 'RESUELTO', 'RECHAZADO'] as const
@@ -33,6 +34,7 @@ type Evento = {
   recibido_en: string | null
   registrado_en: string | null
   duracion_ms: number
+  integro?: boolean
 }
 
 type Aviso = { tipo: 'ok' | 'error'; texto: string } | null
@@ -229,6 +231,7 @@ function App() {
   const [cargando, setCargando] = useState(true)
   const [abierto, setAbierto] = useState<string | null>(null)
   const [eventos, setEventos] = useState<Record<string, Evento[]>>({})
+  const [integridad, setIntegridad] = useState<Record<string, Verificacion>>({})
   const [filtroCat, setFiltroCat] = useState('')
   const [filtroEst, setFiltroEst] = useState('')
   const [cambiando, setCambiando] = useState<Record<string, boolean>>({})
@@ -290,10 +293,13 @@ function App() {
   async function verAuditoria(id: string) {
     if (abierto === id) { setAbierto(null); return }
     setAbierto(id)
-    if (!eventos[id]) {
-      const res = await fetch(`/api/reportes/${id}/auditoria`)
-      const datos: Evento[] = res.ok ? await res.json() : []
-      setEventos(prev => ({ ...prev, [id]: datos }))
+    // Siempre se vuelve a consultar: la integridad puede cambiar si alguien altera las BD.
+    const [res, ver] = await Promise.all([fetch(`/api/reportes/${id}/auditoria`), fetch(`/api/reportes/${id}/integridad`)])
+    const datos: Evento[] = res.ok ? await res.json() : []
+    setEventos(prev => ({ ...prev, [id]: datos }))
+    if (ver.ok) {
+      const v: Verificacion = await ver.json()
+      setIntegridad(prev => ({ ...prev, [id]: v }))
     }
   }
 
@@ -544,6 +550,7 @@ function App() {
 
           {/* ── Lista de reportes (col 3-5) ── */}
           <section className="xl:col-span-3 space-y-4">
+            <PanelIntegridad />
             <div className="bg-white dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl shadow-sm ring-1 ring-gray-200 dark:ring-gray-700/60 overflow-hidden">
 
               {/* List header */}
@@ -706,13 +713,21 @@ function App() {
                                   <p className="text-xs text-gray-500 dark:text-gray-400 py-1">Sin eventos de auditoría registrados.</p>
                                 ) : (
                                   <div className="space-y-3">
-                                    <p className="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                                      {eventos[r.id].length} evento{eventos[r.id].length !== 1 ? 's' : ''} registrado{eventos[r.id].length !== 1 ? 's' : ''}
-                                    </p>
+                                    <div className="flex items-center gap-2">
+                                      <p className="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                        {eventos[r.id].length} evento{eventos[r.id].length !== 1 ? 's' : ''} registrado{eventos[r.id].length !== 1 ? 's' : ''}
+                                      </p>
+                                      <IntegridadBadge v={integridad[r.id]} />
+                                    </div>
+                                    <ProblemasIntegridad v={integridad[r.id]} />
                                     {eventos[r.id].map((ev, i) => (
                                       <div key={ev.evento_id} className="rounded-lg bg-white dark:bg-gray-800 ring-1 ring-gray-200 dark:ring-gray-700 p-3 space-y-2">
                                         <div className="flex items-center justify-between">
-                                          <span className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Evento #{i + 1}</span>
+                                          <span className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                                            Evento #{i + 1} · {ev.operacion}
+                                            {ev.integro === false && <span className="ml-2 text-rose-600 dark:text-rose-400">hash no coincide</span>}
+                                            {ev.integro === true && <span className="ml-2 text-emerald-600 dark:text-emerald-400">hash ✓</span>}
+                                          </span>
                                           <span className="text-[10px] text-gray-400 dark:text-gray-500 tabular-nums">{ev.duracion_ms} ms</span>
                                         </div>
                                         <div className="grid grid-cols-[80px_1fr] gap-x-3 gap-y-1.5 text-[11px]">

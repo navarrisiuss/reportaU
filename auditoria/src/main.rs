@@ -89,6 +89,42 @@ struct EventosQuery {
     limite: Option<i64>,
 }
 
+/// JSON canónico: claves ordenadas en todos los niveles, para que el mismo evento
+/// produzca siempre los mismos bytes (y el mismo hash) sin importar el orden de origen.
+fn canonico(v: &serde_json::Value) -> serde_json::Value {
+    match v {
+        serde_json::Value::Object(m) => {
+            let mut claves: Vec<&String> = m.keys().collect();
+            claves.sort();
+            let mut out = serde_json::Map::new();
+            for k in claves {
+                out.insert(k.clone(), canonico(&m[k]));
+            }
+            serde_json::Value::Object(out)
+        }
+        serde_json::Value::Array(a) => serde_json::Value::Array(a.iter().map(canonico).collect()),
+        _ => v.clone(),
+    }
+}
+
+/// Hash de todos los campos del evento salvo el propio hash.
+fn calcular_hash(evento: &EventoAuditoria) -> String {
+    let mut valor = serde_json::to_value(evento).unwrap_or_default();
+    if let Some(m) = valor.as_object_mut() {
+        m.remove("hash");
+    }
+    let bytes = serde_json::to_vec(&canonico(&valor)).unwrap_or_default();
+    format!("sha256:{}", hex::encode(Sha256::digest(&bytes)))
+}
+
+/// Evento tal como se lee de MongoDB, con el resultado de recalcular su hash.
+#[derive(Debug, Serialize)]
+struct EventoVerificado {
+    #[serde(flatten)]
+    evento: EventoAuditoria,
+    integro: bool,
+}
+
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let port = env::var("PORT").unwrap_or_else(|_| "8002".to_string());
@@ -168,18 +204,6 @@ async fn crear_evento(
     let start_instant = Instant::now();
     let registrado_dt = Utc::now();
 
-    // 1) Calcular SHA-256 del payload
-    let payload_bytes = serde_json::to_vec(&input.payload).map_err(|err| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(json!({ "error": "SERIALIZACION", "detalles": err.to_string() })),
-        )
-    })?;
-
-    let mut hasher = Sha256::new();
-    hasher.update(&payload_bytes);
-    let hash = format!("sha256:{}", hex::encode(hasher.finalize()));
-
     let evento_id = input.evento_id.clone().unwrap_or_else(|| ObjectId::new().to_hex());
 
     // 2) Calcular duración estimada de procesamiento o latencia recibida
@@ -198,12 +222,12 @@ async fn crear_evento(
         start_instant.elapsed().as_millis() as i64
     };
 
-    let evento = EventoAuditoria {
+    let mut evento = EventoAuditoria {
         evento_id: evento_id.clone(),
         reporte_id: input.reporte_id,
         operacion: input.operacion,
         payload: input.payload,
-        hash: hash.clone(),
+        hash: String::new(),
         ip_origen: input.ip_origen,
         nodo_origen: input.nodo_origen,
         nodo_reportes: input.nodo_reportes,
@@ -212,6 +236,10 @@ async fn crear_evento(
         registrado_en: registrado_dt.to_rfc3339(),
         duracion_ms,
     };
+    // SHA-256 sobre el evento completo (no solo el payload): cualquier cambio posterior
+    // en MongoDB, incluso del reporte_id, deja de coincidir con el hash guardado.
+    let hash = calcular_hash(&evento);
+    evento.hash = hash.clone();
 
     // 3) Guardar en colección eventos_auditoria de MongoDB, con _id = evento_id.
     let bd_error = |err: mongodb::error::Error| {
@@ -259,7 +287,7 @@ async fn crear_evento(
 async fn listar_eventos(
     State(state): State<Arc<AppState>>,
     Query(query): Query<EventosQuery>,
-) -> Result<Json<Vec<EventoAuditoria>>, (StatusCode, Json<serde_json::Value>)> {
+) -> Result<Json<Vec<EventoVerificado>>, (StatusCode, Json<serde_json::Value>)> {
     let collection = state.db.collection::<EventoAuditoria>("eventos_auditoria");
 
     let mut filter = doc! {};
@@ -291,7 +319,8 @@ async fn listar_eventos(
             Json(json!({ "error": "CURSOR_ERROR", "detalles": err.to_string() })),
         )
     })? {
-        eventos.push(ev);
+        let integro = calcular_hash(&ev) == ev.hash;
+        eventos.push(EventoVerificado { evento: ev, integro });
     }
 
     Ok(Json(eventos))

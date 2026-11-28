@@ -178,6 +178,28 @@ def listar_reportes(
         ]
 
 
+@app.get("/reportes/{reporte_id}", response_model=ReporteDetalle)
+def obtener_reporte(reporte_id: str):
+    try:
+        rid = uuid.UUID(reporte_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="ID de reporte inválido")
+    with Session(read_engine) as session:
+        r = session.scalars(select(Reporte).where(Reporte.id == rid)).first()
+        if not r:
+            raise HTTPException(status_code=404, detail="Reporte no encontrado")
+        return ReporteDetalle(
+            id=r.id,
+            estado=r.estado,
+            creado_en=r.creado_en,
+            categoria=r.categoria,
+            titulo=r.titulo,
+            descripcion=r.descripcion,
+            ubicacion=r.ubicacion,
+            anonimo=r.anonimo,
+        )
+
+
 @app.patch("/reportes/{reporte_id}/estado", response_model=ReporteConCambio)
 def cambiar_estado(reporte_id: str, datos: CambioEstado):
     try:

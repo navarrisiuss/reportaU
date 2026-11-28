@@ -300,6 +300,105 @@ app.get("/api/reportes/:id/auditoria", async (req, res) => {
   }
 });
 
+// ─── Verificación de integridad ──────────────────────────────────────────────
+// Cruza cada reporte de PostgreSQL con su traza en MongoDB:
+//  1. auditoría recalcula el SHA-256 de cada evento (detecta cambios hechos en MongoDB);
+//  2. los campos del reporte deben coincidir con el payload de su evento CREAR_REPORTE
+//     (detecta cambios hechos en PostgreSQL);
+//  3. el estado debe ser el del último CAMBIAR_ESTADO;
+//  4. un reporte sin traza o un evento sin reporte indica un id cambiado o una fila borrada.
+type Evento = {
+  evento_id: string;
+  reporte_id: string | null;
+  operacion: string;
+  payload: Record<string, unknown>;
+  registrado_en: string;
+  integro: boolean;
+};
+type Reporte = Record<string, unknown> & { id: string; estado: string };
+type Verificacion = { reporte_id: string; integro: boolean; problemas: string[] };
+
+const CAMPOS_REPORTE = ["categoria", "titulo", "descripcion", "ubicacion", "anonimo"];
+
+function verificarReporte(reporte: Reporte | null, reporteId: string, eventos: Evento[]): Verificacion {
+  const problemas: string[] = [];
+  for (const ev of eventos) {
+    if (!ev.integro) problemas.push(`evento ${ev.operacion} ${ev.evento_id.slice(0, 8)}: el hash no coincide (modificado en MongoDB)`);
+  }
+  if (!reporte) {
+    if (eventos.length) problemas.push("hay trazas de auditoría pero el reporte no existe en PostgreSQL (id cambiado o fila borrada)");
+    return { reporte_id: reporteId, integro: problemas.length === 0, problemas };
+  }
+  const crear = eventos.find((e) => e.operacion === "CREAR_REPORTE");
+  if (!crear) {
+    problemas.push("sin evento CREAR_REPORTE en auditoría (id cambiado en PostgreSQL, evento borrado o auditoría pendiente)");
+  } else {
+    for (const campo of CAMPOS_REPORTE) {
+      const auditado = crear.payload[campo] ?? null;
+      const actual = reporte[campo] ?? null;
+      if (auditado !== actual) {
+        problemas.push(`"${campo}" difiere: auditoría=${JSON.stringify(auditado)} · PostgreSQL=${JSON.stringify(actual)}`);
+      }
+    }
+  }
+  const cambios = eventos
+    .filter((e) => e.operacion === "CAMBIAR_ESTADO")
+    .sort((a, b) => a.registrado_en.localeCompare(b.registrado_en));
+  const esperado = (cambios.at(-1)?.payload.estado_nuevo as string | undefined) ?? "RECIBIDO";
+  if (reporte.estado !== esperado) {
+    problemas.push(`"estado" difiere: auditoría=${esperado} · PostgreSQL=${reporte.estado}`);
+  }
+  return { reporte_id: reporteId, integro: problemas.length === 0, problemas };
+}
+
+app.get("/api/reportes/:id/integridad", async (req, res) => {
+  const id = encodeURIComponent(req.params.id);
+  try {
+    const eventos: Evento[] = (await llamar("auditoria", `${AUDITORIA_URL}/eventos?reporte_id=${id}&limite=1000`)).cuerpo;
+    let reporte: Reporte | null = null;
+    try {
+      reporte = (await llamar("reportes", `${REPORTES_URL}/reportes/${id}`)).cuerpo;
+    } catch (err) {
+      if (!(err instanceof ServicioError && err.status === 404)) throw err;
+    }
+    res.json(verificarReporte(reporte, req.params.id, eventos));
+  } catch (err) {
+    responderError(res, err);
+  }
+});
+
+// ponytail: trae hasta 1000 reportes y 5000 eventos en memoria; paginar si el volumen crece.
+app.get("/api/integridad", async (_req, res) => {
+  try {
+    const [reportes, eventos]: [Reporte[], Evento[]] = await Promise.all([
+      llamar("reportes", `${REPORTES_URL}/reportes?limite=1000`).then((r) => r.cuerpo),
+      llamar("auditoria", `${AUDITORIA_URL}/eventos?limite=5000`).then((r) =>
+        (r.cuerpo as Evento[]).filter((e) => e.operacion !== "EVENTO_CONTENEDOR"),
+      ),
+    ]);
+    const porReporte = new Map<string, Evento[]>();
+    for (const ev of eventos) {
+      const clave = ev.reporte_id ?? "";
+      porReporte.set(clave, [...(porReporte.get(clave) ?? []), ev]);
+    }
+    const resultados = reportes.map((r) => verificarReporte(r, r.id, porReporte.get(r.id) ?? []));
+    const ids = new Set(reportes.map((r) => r.id));
+    for (const [rid, evs] of porReporte) {
+      if (!ids.has(rid)) resultados.push(verificarReporte(null, rid, evs)); // eventos huérfanos
+    }
+    const alterados = resultados.filter((r) => !r.integro);
+    res.json({
+      verificado_en: new Date().toISOString(),
+      reportes: reportes.length,
+      eventos: eventos.length,
+      integros: resultados.length - alterados.length,
+      alterados,
+    });
+  } catch (err) {
+    responderError(res, err);
+  }
+});
+
 // Eventos de infraestructura (caídas, reinicios, failovers) registrados por docker-monitor.
 app.get("/api/auditoria/contenedores", async (req, res) => {
   try {
