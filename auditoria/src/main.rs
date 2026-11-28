@@ -15,7 +15,8 @@ use axum::{
 use chrono::Utc;
 use futures_util::TryStreamExt;
 use mongodb::{
-    bson::{doc, oid::ObjectId},
+    bson::{doc, oid::ObjectId, Document},
+    error::{ErrorKind, WriteFailure},
     options::{ClientOptions, FindOptions},
     Client, Database,
 };
@@ -32,6 +33,9 @@ struct AppState {
 
 #[derive(Debug, Deserialize)]
 struct NuevoEventoReq {
+    // Lo asigna el gateway antes del primer intento: se guarda como _id, así un
+    // reintento duplicado choca con la unicidad de _id y no crea un segundo evento.
+    evento_id: Option<String>,
     reporte_id: String,
     #[serde(default = "default_operacion")]
     operacion: String,
@@ -166,7 +170,7 @@ async fn crear_evento(
     hasher.update(&payload_bytes);
     let hash = format!("sha256:{}", hex::encode(hasher.finalize()));
 
-    let evento_id = ObjectId::new().to_hex();
+    let evento_id = input.evento_id.clone().unwrap_or_else(|| ObjectId::new().to_hex());
 
     // 2) Calcular duración estimada de procesamiento o latencia recibida
     let duracion_ms = if let Some(ref recibido_str) = input.recibido_en {
@@ -199,15 +203,42 @@ async fn crear_evento(
         duracion_ms,
     };
 
-    // 3) Guardar en colección eventos_auditoria de MongoDB
-    let collection = state.db.collection::<EventoAuditoria>("eventos_auditoria");
-    collection.insert_one(evento, None).await.map_err(|err| {
-        eprintln!("[auditoria] error al insertar en MongoDB: {}", err);
+    // 3) Guardar en colección eventos_auditoria de MongoDB, con _id = evento_id.
+    let bd_error = |err: mongodb::error::Error| {
+        eprintln!("[auditoria] error en MongoDB: {}", err);
         (
             StatusCode::INTERNAL_SERVER_ERROR,
             Json(json!({ "error": "BD_ERROR", "detalles": err.to_string() })),
         )
+    };
+    let mut documento = mongodb::bson::to_document(&evento).map_err(|err| {
+        (
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "error": "SERIALIZACION", "detalles": err.to_string() })),
+        )
     })?;
+    documento.insert("_id", evento_id.clone());
+
+    let collection = state.db.collection::<Document>("eventos_auditoria");
+    if let Err(err) = collection.insert_one(documento, None).await {
+        let duplicado = matches!(
+            err.kind.as_ref(),
+            ErrorKind::Write(WriteFailure::WriteError(we)) if we.code == 11000
+        );
+        if !duplicado {
+            return Err(bd_error(err));
+        }
+        // Reintento de un evento ya registrado: se devuelve el original.
+        let existente = state
+            .db
+            .collection::<EventoAuditoria>("eventos_auditoria")
+            .find_one(doc! { "_id": &evento_id }, None)
+            .await
+            .map_err(bd_error)?;
+        if let Some(ev) = existente {
+            return Ok((StatusCode::OK, Json(EventoCreadoResp { evento_id, hash: ev.hash })));
+        }
+    }
 
     Ok((
         StatusCode::CREATED,

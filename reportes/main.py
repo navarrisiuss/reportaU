@@ -9,7 +9,7 @@ from typing import Literal, Optional
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, EmailStr, Field, model_validator
 from sqlalchemy import Boolean, DateTime, String, Text, create_engine, select, text
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import UUID, insert as pg_insert
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
 NODO = os.getenv("NODO_NOMBRE", socket.gethostname())
@@ -49,6 +49,8 @@ TRANSICIONES: dict[str, list[str]] = {
 
 
 class NuevoReporte(BaseModel):
+    # Lo asigna el gateway antes del primer intento para que los reintentos sean idempotentes.
+    id: Optional[uuid.UUID] = None
     categoria: Categoria
     titulo: str = Field(min_length=5, max_length=120)
     descripcion: str = Field(min_length=10, max_length=2000)
@@ -108,8 +110,11 @@ def health():
 
 @app.post("/reportes", status_code=201, response_model=ReporteCreado)
 def crear_reporte(datos: NuevoReporte):
-    reporte = Reporte(
-        id=uuid.uuid4(),
+    rid = datos.id or uuid.uuid4()
+    # ON CONFLICT DO NOTHING: si un reintento llega después de una escritura exitosa,
+    # no se duplica el reporte; se devuelve el que ya existe.
+    stmt = pg_insert(Reporte).values(
+        id=rid,
         categoria=datos.categoria,
         titulo=datos.titulo,
         descripcion=datos.descripcion,
@@ -118,10 +123,11 @@ def crear_reporte(datos: NuevoReporte):
         autor_correo=None if datos.anonimo else datos.autor_correo,
         estado="RECIBIDO",
         creado_en=datetime.now(timezone.utc),
-    )
+    ).on_conflict_do_nothing()
     with Session(engine) as session:
-        session.add(reporte)
+        session.execute(stmt)
         session.commit()
+        reporte = session.scalars(select(Reporte).where(Reporte.id == rid)).one()
         return ReporteCreado(id=reporte.id, estado=reporte.estado, creado_en=reporte.creado_en)
 
 
