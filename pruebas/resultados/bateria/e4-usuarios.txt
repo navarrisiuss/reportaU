@@ -1,0 +1,13 @@
+[15:53:32] esperando a que todos los contenedores estén sanos...
+[15:53:35] k6: e4-usuarios.js (e4-usuarios) -> pruebas/resultados/e4-usuarios-20261208-155335.log
+[15:53:35] esperando a que termine k6...
+
+════════ e4-usuarios ════════
+  TPS promedio:          74.0
+  Latencia p95 / p99:    47 ms / 139 ms
+  Tasa de error:         0.00 %
+  Reportes confirmados (201):  18120
+  Nuevos en PostgreSQL:        18120   -> perdidos: 0 (RPO)
+  Duplicados (id repetido):    0
+  Nuevos eventos de auditoría: 36240   -> auditorías pendientes: -18120
+  Registros alterados:         550   (detalle: GET /api/integridad)

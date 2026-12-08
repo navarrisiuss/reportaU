@@ -1,0 +1,20 @@
+[14:31:59] esperando a que todos los contenedores estén sanos...
+[14:32:02] conteos iniciales: reportes=54894 eventos=54436
+[14:32:02] k6: base.js (e1-mongos-1) -> pruebas/resultados/e1-mongos-1-20261208-143202.log
+[14:33:33] docker kill mongos-1
+[14:33:33] detección / conmutación (sin conmutación automática (se mide el impacto en k6)): n/a s
+[14:34:33] docker start mongos-1
+[14:34:39] reincorporado en: 6.5 s
+[14:34:39] esperando a que termine k6...
+
+════════ E1 · docker kill mongos-1 ════════
+  Detección / conmutación:     n/a s (sin conmutación automática (se mide el impacto en k6))
+  Reincorporación:             6.5 s
+  TPS promedio:          136.8
+  Latencia p95 / p99:    20 ms / 32 ms
+  Tasa de error:         0.00 %
+  Reportes confirmados (201):  7199
+  Nuevos en PostgreSQL:        7199   -> perdidos: 0 (RPO)
+  Duplicados (id repetido):    0
+  Nuevos eventos de auditoría: 7199   -> auditorías pendientes: 0
+  Registros alterados:         1   (detalle: GET /api/integridad)

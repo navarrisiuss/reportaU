@@ -1,0 +1,41 @@
+[14:52:05] esperando a que todos los contenedores estén sanos...
+[14:52:08] k6: base.js (e2-particion-reportes) -> pruebas/resultados/e2-particion-reportes-20261208-145208.log
+[14:53:39] FALLA: docker network disconnect data_net reportes-2
+[14:53:39] reportes-2 en lb-interno: UP
+[14:53:42] reportes-2 en lb-interno: UP
+[14:53:44] reportes-2 en lb-interno: UP 1/3
+[14:53:47] reportes-2 en lb-interno: DOWN
+[14:53:49] reportes-2 en lb-interno: DOWN
+[14:53:52] reportes-2 en lb-interno: DOWN
+[14:53:54] reportes-2 en lb-interno: DOWN
+[14:53:57] reportes-2 en lb-interno: DOWN
+[14:53:59] reportes-2 en lb-interno: DOWN
+[14:54:01] reportes-2 en lb-interno: DOWN
+[14:54:04] reportes-2 en lb-interno: DOWN
+[14:54:07] reportes-2 en lb-interno: DOWN
+[14:54:09] reportes-2 en lb-interno: DOWN
+[14:54:12] reportes-2 en lb-interno: DOWN
+[14:54:14] reportes-2 en lb-interno: DOWN
+[14:54:17] reportes-2 en lb-interno: DOWN
+[14:54:19] reportes-2 en lb-interno: DOWN
+[14:54:21] reportes-2 en lb-interno: DOWN
+[14:54:24] reportes-2 en lb-interno: DOWN
+[14:54:26] reportes-2 en lb-interno: DOWN
+[14:54:29] reportes-2 en lb-interno: DOWN
+[14:54:31] reportes-2 en lb-interno: DOWN
+[14:54:34] reportes-2 en lb-interno: DOWN
+[14:54:36] reportes-2 en lb-interno: DOWN
+[14:54:39] falla retirada
+[14:54:41] recuperación (reportes-2 de vuelta en el pool): 2.7 s
+[14:54:41] esperando a que termine k6...
+
+════════ E2 · docker network disconnect data_net reportes-2 ════════
+  Recuperación tras retirar la falla: 2.7 s (reportes-2 de vuelta en el pool)
+  TPS promedio:          136.5
+  Latencia p95 / p99:    20 ms / 41 ms
+  Tasa de error:         0.00 %
+  Reportes confirmados (201):  7181
+  Nuevos en PostgreSQL:        7181   -> perdidos: 0 (RPO)
+  Duplicados (id repetido):    0
+  Nuevos eventos de auditoría: 7181   -> auditorías pendientes: 0
+  Registros alterados:         1   (detalle: GET /api/integridad)

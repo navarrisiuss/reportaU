@@ -1,0 +1,20 @@
+[14:35:57] esperando a que todos los contenedores estén sanos...
+[14:35:59] conteos iniciales: reportes=62093 eventos=61635
+[14:35:59] k6: base.js (e1-lb-edge) -> pruebas/resultados/e1-lb-edge-20261208-143559.log
+[14:37:30] docker kill lb-edge
+[14:37:30] detección / conmutación (sin conmutación automática (se mide el impacto en k6)): n/a s
+[14:38:30] docker start lb-edge
+[14:38:35] reincorporado en: 5.7 s
+[14:38:35] esperando a que termine k6...
+
+════════ E1 · docker kill lb-edge ════════
+  Detección / conmutación:     n/a s (sin conmutación automática (se mide el impacto en k6))
+  Reincorporación:             5.7 s
+  TPS promedio:          95.0
+  Latencia p95 / p99:    22 ms / 41 ms
+  Tasa de error:         0.96 %
+  Reportes confirmados (201):  4951
+  Nuevos en PostgreSQL:        4951   -> perdidos: 0 (RPO)
+  Duplicados (id repetido):    0
+  Nuevos eventos de auditoría: 4951   -> auditorías pendientes: 0
+  Registros alterados:         1   (detalle: GET /api/integridad)

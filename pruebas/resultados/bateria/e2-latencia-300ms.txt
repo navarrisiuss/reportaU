@@ -1,0 +1,38 @@
+[14:40:08] esperando a que todos los contenedores estén sanos...
+[14:40:10] k6: base.js (e2-latencia) -> pruebas/resultados/e2-latencia-20261208-144010.log
+[14:41:41] FALLA: netem delay 300ms en gateway-1 (services_net)
+[14:41:42] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:41:45] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:41:48] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:41:51] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:41:54] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:41:57] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:42:00] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:42:02] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:42:05] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:42:08] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:42:11] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:42:14] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:42:17] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:42:20] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:42:22] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:42:25] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:42:28] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:42:31] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:42:34] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:42:37] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:42:40] circuitos -> gateway-1: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  gateway-2: {"reportes:lectura":"CERRADO","reportes:escritura":"CERRADO","auditoria:lectura":"CERRADO","auditoria:escritura":"CERRADO"}  
+[14:42:43] falla retirada
+[14:42:44] recuperación (circuit breakers cerrados): 1.7 s
+[14:42:44] esperando a que termine k6...
+
+════════ E2 · netem delay 300ms en gateway-1 (services_net) ════════
+  Recuperación tras retirar la falla: 1.7 s (circuit breakers cerrados)
+  TPS promedio:          112.8
+  Latencia p95 / p99:    307 ms / 615 ms
+  Tasa de error:         0.00 %
+  Reportes confirmados (201):  5935
+  Nuevos en PostgreSQL:        5935   -> perdidos: 0 (RPO)
+  Duplicados (id repetido):    0
+  Nuevos eventos de auditoría: 5935   -> auditorías pendientes: 0
+  Registros alterados:         1   (detalle: GET /api/integridad)

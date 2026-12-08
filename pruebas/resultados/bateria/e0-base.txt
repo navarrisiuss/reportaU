@@ -1,0 +1,13 @@
+[14:02:42] esperando a que todos los contenedores estén sanos...
+[14:02:44] k6: base.js (e0-base) -> pruebas/resultados/e0-base-20261208-140244.log
+[14:02:44] esperando a que termine k6...
+
+════════ e0-base ════════
+  TPS promedio:          142.0
+  Latencia p95 / p99:    16 ms / 23 ms
+  Tasa de error:         0.00 %
+  Reportes confirmados (201):  10672
+  Nuevos en PostgreSQL:        10672   -> perdidos: 0 (RPO)
+  Duplicados (id repetido):    0
+  Nuevos eventos de auditoría: 10672   -> auditorías pendientes: 0
+  Registros alterados:         1   (detalle: GET /api/integridad)

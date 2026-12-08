@@ -1,0 +1,20 @@
+[14:12:06] esperando a que todos los contenedores estén sanos...
+[14:12:08] conteos iniciales: reportes=21471 eventos=21471
+[14:12:08] k6: base.js (e1-gateway-1) -> pruebas/resultados/e1-gateway-1-20261208-141208.log
+[14:13:39] docker kill gateway-1
+[14:13:52] detección / conmutación (retirado del pool de lb-edge): 13.5 s
+[14:14:40] docker start gateway-1
+[14:14:43] reincorporado en: 3.8 s
+[14:14:43] esperando a que termine k6...
+
+════════ E1 · docker kill gateway-1 ════════
+  Detección / conmutación:     13.5 s (retirado del pool de lb-edge)
+  Reincorporación:             3.8 s
+  TPS promedio:          126.7
+  Latencia p95 / p99:    27 ms / 53 ms
+  Tasa de error:         0.00 %
+  Reportes confirmados (201):  6666
+  Nuevos en PostgreSQL:        6666   -> perdidos: 0 (RPO)
+  Duplicados (id repetido):    0
+  Nuevos eventos de auditoría: 6666   -> auditorías pendientes: 0
+  Registros alterados:         1   (detalle: GET /api/integridad)

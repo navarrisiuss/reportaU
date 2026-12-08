@@ -1,0 +1,20 @@
+[16:10:20] esperando a que todos los contenedores estén sanos...
+[16:10:24] conteos iniciales: reportes=452091 eventos=499639
+[16:10:24] k6: base.js (e1-reportes-2) -> pruebas/resultados/e1-reportes-2-20261208-161024.log
+[16:11:55] docker kill reportes-2
+[16:12:07] detección / conmutación (retirado del pool de lb-interno): 12.3 s
+[16:12:55] docker start reportes-2
+[16:12:59] reincorporado en: 3.7 s
+[16:12:59] esperando a que termine k6...
+
+════════ E1 · docker kill reportes-2 ════════
+  Detección / conmutación:     12.3 s (retirado del pool de lb-interno)
+  Reincorporación:             3.7 s
+  TPS promedio:          133.8
+  Latencia p95 / p99:    26 ms / 44 ms
+  Tasa de error:         0.00 %
+  Reportes confirmados (201):  7040
+  Nuevos en PostgreSQL:        7040   -> perdidos: 0 (RPO)
+  Duplicados (id repetido):    0
+  Nuevos eventos de auditoría: 7040   -> auditorías pendientes: 0
+  Registros alterados:         1   (detalle: GET /api/integridad)
