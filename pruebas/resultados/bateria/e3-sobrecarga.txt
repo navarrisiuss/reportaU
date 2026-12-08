@@ -1,0 +1,13 @@
+[15:45:23] esperando a que todos los contenedores estén sanos...
+[15:45:26] k6: e3-sobrecarga.js (e3-sobrecarga) -> pruebas/resultados/e3-sobrecarga-20261208-154526.log
+[15:45:26] esperando a que termine k6...
+
+════════ e3-sobrecarga ════════
+  TPS promedio:          270.7
+  Latencia p95 / p99:    667 ms / 911 ms
+  Tasa de error:         0.00 %
+  Reportes confirmados (201):  124636
+  Nuevos en PostgreSQL:        124636   -> perdidos: 0 (RPO)
+  Duplicados (id repetido):    0
+  Nuevos eventos de auditoría: 124636   -> auditorías pendientes: 0
+  Registros alterados:         27   (detalle: GET /api/integridad)

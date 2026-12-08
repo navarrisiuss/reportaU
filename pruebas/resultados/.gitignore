@@ -1,0 +1,3 @@
+# Corridas locales; se versionan solo las que van al informe final (git add -f).
+*.json
+*.log

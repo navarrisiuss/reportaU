@@ -1,0 +1,20 @@
+[14:16:03] esperando a que todos los contenedores estén sanos...
+[14:16:05] conteos iniciales: reportes=28137 eventos=28137
+[14:16:05] k6: base.js (e1-auditoria-3) -> pruebas/resultados/e1-auditoria-3-20261208-141605.log
+[14:17:37] docker kill auditoria-3
+[14:17:52] detección / conmutación (retirado del pool de lb-interno): 16.6 s
+[14:18:37] docker start auditoria-3
+[14:18:43] reincorporado en: 6.7 s
+[14:18:43] esperando a que termine k6...
+
+════════ E1 · docker kill auditoria-3 ════════
+  Detección / conmutación:     16.6 s (retirado del pool de lb-interno)
+  Reincorporación:             6.7 s
+  TPS promedio:          127.6
+  Latencia p95 / p99:    23 ms / 48 ms
+  Tasa de error:         0.00 %
+  Reportes confirmados (201):  6717
+  Nuevos en PostgreSQL:        6717   -> perdidos: 0 (RPO)
+  Duplicados (id repetido):    0
+  Nuevos eventos de auditoría: 6582   -> auditorías pendientes: 135
+  Registros alterados:         1   (detalle: GET /api/integridad)

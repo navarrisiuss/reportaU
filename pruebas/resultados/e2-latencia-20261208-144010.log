@@ -1,0 +1,654 @@
+ Container reportau-k6-run-2433fee0d0a7 Creating 
+ Container reportau-k6-run-2433fee0d0a7 Created 
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: /scripts/base.js
+        output: Prometheus remote write (http://prometheus:9090/api/v1/write)
+
+     scenarios: (100.00%) 1 scenario, 20 max VUs, 4m0s max duration (incl. graceful stop):
+              * base: Up to 20 looping VUs for 3m30s over 2 stages (gracefulRampDown: 30s, gracefulStop: 30s)
+
+
+running (0m01.0s), 01/20 VUs, 1 complete and 0 interrupted iterations
+base   [   0% ] 01/20 VUs  0m01.0s/3m30.0s
+
+running (0m02.0s), 02/20 VUs, 3 complete and 0 interrupted iterations
+base   [   1% ] 02/20 VUs  0m02.0s/3m30.0s
+
+running (0m03.0s), 02/20 VUs, 7 complete and 0 interrupted iterations
+base   [   1% ] 02/20 VUs  0m03.0s/3m30.0s
+
+running (0m04.0s), 03/20 VUs, 12 complete and 0 interrupted iterations
+base   [   2% ] 03/20 VUs  0m04.0s/3m30.0s
+
+running (0m05.0s), 04/20 VUs, 18 complete and 0 interrupted iterations
+base   [   2% ] 04/20 VUs  0m05.0s/3m30.0s
+
+running (0m06.0s), 04/20 VUs, 26 complete and 0 interrupted iterations
+base   [   3% ] 04/20 VUs  0m06.0s/3m30.0s
+
+running (0m07.0s), 05/20 VUs, 34 complete and 0 interrupted iterations
+base   [   3% ] 05/20 VUs  0m07.0s/3m30.0s
+
+running (0m08.0s), 06/20 VUs, 42 complete and 0 interrupted iterations
+base   [   4% ] 06/20 VUs  0m08.0s/3m30.0s
+
+running (0m09.0s), 06/20 VUs, 52 complete and 0 interrupted iterations
+base   [   4% ] 06/20 VUs  0m09.0s/3m30.0s
+
+running (0m10.0s), 07/20 VUs, 63 complete and 0 interrupted iterations
+base   [   5% ] 07/20 VUs  0m10.0s/3m30.0s
+
+running (0m11.0s), 07/20 VUs, 77 complete and 0 interrupted iterations
+base   [   5% ] 07/20 VUs  0m11.0s/3m30.0s
+
+running (0m12.0s), 08/20 VUs, 92 complete and 0 interrupted iterations
+base   [   6% ] 08/20 VUs  0m12.0s/3m30.0s
+
+running (0m13.0s), 09/20 VUs, 108 complete and 0 interrupted iterations
+base   [   6% ] 09/20 VUs  0m13.0s/3m30.0s
+
+running (0m14.0s), 09/20 VUs, 125 complete and 0 interrupted iterations
+base   [   7% ] 09/20 VUs  0m14.0s/3m30.0s
+
+running (0m15.0s), 10/20 VUs, 142 complete and 0 interrupted iterations
+base   [   7% ] 10/20 VUs  0m15.0s/3m30.0s
+
+running (0m16.0s), 11/20 VUs, 160 complete and 0 interrupted iterations
+base   [   8% ] 11/20 VUs  0m16.0s/3m30.0s
+
+running (0m17.0s), 11/20 VUs, 180 complete and 0 interrupted iterations
+base   [   8% ] 11/20 VUs  0m17.0s/3m30.0s
+
+running (0m18.0s), 12/20 VUs, 201 complete and 0 interrupted iterations
+base   [   9% ] 12/20 VUs  0m18.0s/3m30.0s
+
+running (0m19.0s), 13/20 VUs, 223 complete and 0 interrupted iterations
+base   [   9% ] 13/20 VUs  0m19.0s/3m30.0s
+
+running (0m20.0s), 13/20 VUs, 247 complete and 0 interrupted iterations
+base   [  10% ] 13/20 VUs  0m20.0s/3m30.0s
+
+running (0m21.0s), 14/20 VUs, 273 complete and 0 interrupted iterations
+base   [  10% ] 14/20 VUs  0m21.0s/3m30.0s
+
+running (0m22.0s), 14/20 VUs, 298 complete and 0 interrupted iterations
+base   [  10% ] 14/20 VUs  0m22.0s/3m30.0s
+
+running (0m23.0s), 15/20 VUs, 325 complete and 0 interrupted iterations
+base   [  11% ] 15/20 VUs  0m23.0s/3m30.0s
+
+running (0m24.0s), 16/20 VUs, 353 complete and 0 interrupted iterations
+base   [  11% ] 16/20 VUs  0m24.0s/3m30.0s
+
+running (0m25.0s), 16/20 VUs, 382 complete and 0 interrupted iterations
+base   [  12% ] 16/20 VUs  0m25.0s/3m30.0s
+
+running (0m26.0s), 17/20 VUs, 413 complete and 0 interrupted iterations
+base   [  12% ] 17/20 VUs  0m26.0s/3m30.0s
+
+running (0m27.0s), 18/20 VUs, 446 complete and 0 interrupted iterations
+base   [  13% ] 18/20 VUs  0m27.0s/3m30.0s
+
+running (0m28.0s), 18/20 VUs, 479 complete and 0 interrupted iterations
+base   [  13% ] 18/20 VUs  0m28.0s/3m30.0s
+
+running (0m29.0s), 19/20 VUs, 511 complete and 0 interrupted iterations
+base   [  14% ] 19/20 VUs  0m29.0s/3m30.0s
+
+running (0m30.0s), 19/20 VUs, 546 complete and 0 interrupted iterations
+base   [  14% ] 19/20 VUs  0m30.0s/3m30.0s
+
+running (0m31.0s), 20/20 VUs, 584 complete and 0 interrupted iterations
+base   [  15% ] 20/20 VUs  0m31.0s/3m30.0s
+
+running (0m32.0s), 20/20 VUs, 621 complete and 0 interrupted iterations
+base   [  15% ] 20/20 VUs  0m32.0s/3m30.0s
+
+running (0m33.0s), 20/20 VUs, 659 complete and 0 interrupted iterations
+base   [  16% ] 20/20 VUs  0m33.0s/3m30.0s
+
+running (0m34.0s), 20/20 VUs, 695 complete and 0 interrupted iterations
+base   [  16% ] 20/20 VUs  0m34.0s/3m30.0s
+
+running (0m35.0s), 20/20 VUs, 730 complete and 0 interrupted iterations
+base   [  17% ] 20/20 VUs  0m35.0s/3m30.0s
+
+running (0m36.0s), 20/20 VUs, 767 complete and 0 interrupted iterations
+base   [  17% ] 20/20 VUs  0m36.0s/3m30.0s
+
+running (0m37.0s), 20/20 VUs, 805 complete and 0 interrupted iterations
+base   [  18% ] 20/20 VUs  0m37.0s/3m30.0s
+
+running (0m38.0s), 20/20 VUs, 844 complete and 0 interrupted iterations
+base   [  18% ] 20/20 VUs  0m38.0s/3m30.0s
+
+running (0m39.0s), 20/20 VUs, 883 complete and 0 interrupted iterations
+base   [  19% ] 20/20 VUs  0m39.0s/3m30.0s
+
+running (0m40.0s), 20/20 VUs, 919 complete and 0 interrupted iterations
+base   [  19% ] 20/20 VUs  0m40.0s/3m30.0s
+
+running (0m41.0s), 20/20 VUs, 955 complete and 0 interrupted iterations
+base   [  20% ] 20/20 VUs  0m41.0s/3m30.0s
+
+running (0m42.0s), 20/20 VUs, 993 complete and 0 interrupted iterations
+base   [  20% ] 20/20 VUs  0m42.0s/3m30.0s
+
+running (0m43.0s), 20/20 VUs, 1028 complete and 0 interrupted iterations
+base   [  20% ] 20/20 VUs  0m43.0s/3m30.0s
+
+running (0m44.0s), 20/20 VUs, 1067 complete and 0 interrupted iterations
+base   [  21% ] 20/20 VUs  0m44.0s/3m30.0s
+
+running (0m45.0s), 20/20 VUs, 1104 complete and 0 interrupted iterations
+base   [  21% ] 20/20 VUs  0m45.0s/3m30.0s
+
+running (0m46.0s), 20/20 VUs, 1141 complete and 0 interrupted iterations
+base   [  22% ] 20/20 VUs  0m46.0s/3m30.0s
+
+running (0m47.0s), 20/20 VUs, 1175 complete and 0 interrupted iterations
+base   [  22% ] 20/20 VUs  0m47.0s/3m30.0s
+
+running (0m48.0s), 20/20 VUs, 1215 complete and 0 interrupted iterations
+base   [  23% ] 20/20 VUs  0m48.0s/3m30.0s
+
+running (0m49.0s), 20/20 VUs, 1253 complete and 0 interrupted iterations
+base   [  23% ] 20/20 VUs  0m49.0s/3m30.0s
+
+running (0m50.0s), 20/20 VUs, 1287 complete and 0 interrupted iterations
+base   [  24% ] 20/20 VUs  0m50.0s/3m30.0s
+
+running (0m51.0s), 20/20 VUs, 1327 complete and 0 interrupted iterations
+base   [  24% ] 20/20 VUs  0m51.0s/3m30.0s
+
+running (0m52.0s), 20/20 VUs, 1365 complete and 0 interrupted iterations
+base   [  25% ] 20/20 VUs  0m52.0s/3m30.0s
+
+running (0m53.0s), 20/20 VUs, 1402 complete and 0 interrupted iterations
+base   [  25% ] 20/20 VUs  0m53.0s/3m30.0s
+
+running (0m54.0s), 20/20 VUs, 1437 complete and 0 interrupted iterations
+base   [  26% ] 20/20 VUs  0m54.0s/3m30.0s
+
+running (0m55.0s), 20/20 VUs, 1474 complete and 0 interrupted iterations
+base   [  26% ] 20/20 VUs  0m55.0s/3m30.0s
+
+running (0m56.0s), 20/20 VUs, 1511 complete and 0 interrupted iterations
+base   [  27% ] 20/20 VUs  0m56.0s/3m30.0s
+
+running (0m57.0s), 20/20 VUs, 1548 complete and 0 interrupted iterations
+base   [  27% ] 20/20 VUs  0m57.0s/3m30.0s
+
+running (0m58.0s), 20/20 VUs, 1587 complete and 0 interrupted iterations
+base   [  28% ] 20/20 VUs  0m58.0s/3m30.0s
+
+running (0m59.0s), 20/20 VUs, 1625 complete and 0 interrupted iterations
+base   [  28% ] 20/20 VUs  0m59.0s/3m30.0s
+
+running (1m00.0s), 20/20 VUs, 1659 complete and 0 interrupted iterations
+base   [  29% ] 20/20 VUs  1m00.0s/3m30.0s
+
+running (1m01.0s), 20/20 VUs, 1697 complete and 0 interrupted iterations
+base   [  29% ] 20/20 VUs  1m01.0s/3m30.0s
+
+running (1m02.0s), 20/20 VUs, 1734 complete and 0 interrupted iterations
+base   [  30% ] 20/20 VUs  1m02.0s/3m30.0s
+
+running (1m03.0s), 20/20 VUs, 1771 complete and 0 interrupted iterations
+base   [  30% ] 20/20 VUs  1m03.0s/3m30.0s
+
+running (1m04.0s), 20/20 VUs, 1809 complete and 0 interrupted iterations
+base   [  30% ] 20/20 VUs  1m04.0s/3m30.0s
+
+running (1m05.0s), 20/20 VUs, 1847 complete and 0 interrupted iterations
+base   [  31% ] 20/20 VUs  1m05.0s/3m30.0s
+
+running (1m06.0s), 20/20 VUs, 1883 complete and 0 interrupted iterations
+base   [  31% ] 20/20 VUs  1m06.0s/3m30.0s
+
+running (1m07.0s), 20/20 VUs, 1919 complete and 0 interrupted iterations
+base   [  32% ] 20/20 VUs  1m07.0s/3m30.0s
+
+running (1m08.0s), 20/20 VUs, 1957 complete and 0 interrupted iterations
+base   [  32% ] 20/20 VUs  1m08.0s/3m30.0s
+
+running (1m09.0s), 20/20 VUs, 1994 complete and 0 interrupted iterations
+base   [  33% ] 20/20 VUs  1m09.0s/3m30.0s
+
+running (1m10.0s), 20/20 VUs, 2031 complete and 0 interrupted iterations
+base   [  33% ] 20/20 VUs  1m10.0s/3m30.0s
+
+running (1m11.0s), 20/20 VUs, 2070 complete and 0 interrupted iterations
+base   [  34% ] 20/20 VUs  1m11.0s/3m30.0s
+
+running (1m12.0s), 20/20 VUs, 2103 complete and 0 interrupted iterations
+base   [  34% ] 20/20 VUs  1m12.0s/3m30.0s
+
+running (1m13.0s), 20/20 VUs, 2143 complete and 0 interrupted iterations
+base   [  35% ] 20/20 VUs  1m13.0s/3m30.0s
+
+running (1m14.0s), 20/20 VUs, 2180 complete and 0 interrupted iterations
+base   [  35% ] 20/20 VUs  1m14.0s/3m30.0s
+
+running (1m15.0s), 20/20 VUs, 2217 complete and 0 interrupted iterations
+base   [  36% ] 20/20 VUs  1m15.0s/3m30.0s
+
+running (1m16.0s), 20/20 VUs, 2254 complete and 0 interrupted iterations
+base   [  36% ] 20/20 VUs  1m16.0s/3m30.0s
+
+running (1m17.0s), 20/20 VUs, 2286 complete and 0 interrupted iterations
+base   [  37% ] 20/20 VUs  1m17.0s/3m30.0s
+
+running (1m18.0s), 20/20 VUs, 2325 complete and 0 interrupted iterations
+base   [  37% ] 20/20 VUs  1m18.0s/3m30.0s
+
+running (1m19.0s), 20/20 VUs, 2364 complete and 0 interrupted iterations
+base   [  38% ] 20/20 VUs  1m19.0s/3m30.0s
+
+running (1m20.0s), 20/20 VUs, 2403 complete and 0 interrupted iterations
+base   [  38% ] 20/20 VUs  1m20.0s/3m30.0s
+
+running (1m21.0s), 20/20 VUs, 2441 complete and 0 interrupted iterations
+base   [  39% ] 20/20 VUs  1m21.0s/3m30.0s
+
+running (1m22.0s), 20/20 VUs, 2472 complete and 0 interrupted iterations
+base   [  39% ] 20/20 VUs  1m22.0s/3m30.0s
+
+running (1m23.0s), 20/20 VUs, 2507 complete and 0 interrupted iterations
+base   [  40% ] 20/20 VUs  1m23.0s/3m30.0s
+
+running (1m24.0s), 20/20 VUs, 2546 complete and 0 interrupted iterations
+base   [  40% ] 20/20 VUs  1m24.0s/3m30.0s
+
+running (1m25.0s), 20/20 VUs, 2585 complete and 0 interrupted iterations
+base   [  40% ] 20/20 VUs  1m25.0s/3m30.0s
+
+running (1m26.0s), 20/20 VUs, 2624 complete and 0 interrupted iterations
+base   [  41% ] 20/20 VUs  1m26.0s/3m30.0s
+
+running (1m27.0s), 20/20 VUs, 2659 complete and 0 interrupted iterations
+base   [  41% ] 20/20 VUs  1m27.0s/3m30.0s
+
+running (1m28.0s), 20/20 VUs, 2696 complete and 0 interrupted iterations
+base   [  42% ] 20/20 VUs  1m28.0s/3m30.0s
+
+running (1m29.0s), 20/20 VUs, 2729 complete and 0 interrupted iterations
+base   [  42% ] 20/20 VUs  1m29.0s/3m30.0s
+
+running (1m30.0s), 20/20 VUs, 2748 complete and 0 interrupted iterations
+base   [  43% ] 20/20 VUs  1m30.0s/3m30.0s
+
+running (1m31.0s), 20/20 VUs, 2761 complete and 0 interrupted iterations
+base   [  43% ] 20/20 VUs  1m31.0s/3m30.0s
+
+running (1m32.0s), 20/20 VUs, 2776 complete and 0 interrupted iterations
+base   [  44% ] 20/20 VUs  1m32.0s/3m30.0s
+
+running (1m33.0s), 20/20 VUs, 2793 complete and 0 interrupted iterations
+base   [  44% ] 20/20 VUs  1m33.0s/3m30.0s
+
+running (1m34.0s), 20/20 VUs, 2809 complete and 0 interrupted iterations
+base   [  45% ] 20/20 VUs  1m34.0s/3m30.0s
+
+running (1m35.0s), 20/20 VUs, 2824 complete and 0 interrupted iterations
+base   [  45% ] 20/20 VUs  1m35.0s/3m30.0s
+
+running (1m36.0s), 20/20 VUs, 2841 complete and 0 interrupted iterations
+base   [  46% ] 20/20 VUs  1m36.0s/3m30.0s
+
+running (1m37.0s), 20/20 VUs, 2858 complete and 0 interrupted iterations
+base   [  46% ] 20/20 VUs  1m37.0s/3m30.0s
+
+running (1m38.0s), 20/20 VUs, 2876 complete and 0 interrupted iterations
+base   [  47% ] 20/20 VUs  1m38.0s/3m30.0s
+
+running (1m39.0s), 20/20 VUs, 2892 complete and 0 interrupted iterations
+base   [  47% ] 20/20 VUs  1m39.0s/3m30.0s
+
+running (1m40.0s), 20/20 VUs, 2906 complete and 0 interrupted iterations
+base   [  48% ] 20/20 VUs  1m40.0s/3m30.0s
+
+running (1m41.0s), 20/20 VUs, 2923 complete and 0 interrupted iterations
+base   [  48% ] 20/20 VUs  1m41.0s/3m30.0s
+
+running (1m42.0s), 20/20 VUs, 2942 complete and 0 interrupted iterations
+base   [  49% ] 20/20 VUs  1m42.0s/3m30.0s
+
+running (1m43.0s), 20/20 VUs, 2956 complete and 0 interrupted iterations
+base   [  49% ] 20/20 VUs  1m43.0s/3m30.0s
+
+running (1m44.0s), 20/20 VUs, 2971 complete and 0 interrupted iterations
+base   [  50% ] 20/20 VUs  1m44.0s/3m30.0s
+
+running (1m45.0s), 20/20 VUs, 2987 complete and 0 interrupted iterations
+base   [  50% ] 20/20 VUs  1m45.0s/3m30.0s
+
+running (1m46.0s), 20/20 VUs, 3004 complete and 0 interrupted iterations
+base   [  50% ] 20/20 VUs  1m46.0s/3m30.0s
+
+running (1m47.0s), 20/20 VUs, 3022 complete and 0 interrupted iterations
+base   [  51% ] 20/20 VUs  1m47.0s/3m30.0s
+
+running (1m48.0s), 20/20 VUs, 3037 complete and 0 interrupted iterations
+base   [  51% ] 20/20 VUs  1m48.0s/3m30.0s
+
+running (1m49.0s), 20/20 VUs, 3050 complete and 0 interrupted iterations
+base   [  52% ] 20/20 VUs  1m49.0s/3m30.0s
+
+running (1m50.0s), 20/20 VUs, 3067 complete and 0 interrupted iterations
+base   [  52% ] 20/20 VUs  1m50.0s/3m30.0s
+
+running (1m51.0s), 20/20 VUs, 3082 complete and 0 interrupted iterations
+base   [  53% ] 20/20 VUs  1m51.0s/3m30.0s
+
+running (1m52.0s), 20/20 VUs, 3097 complete and 0 interrupted iterations
+base   [  53% ] 20/20 VUs  1m52.0s/3m30.0s
+
+running (1m53.0s), 20/20 VUs, 3116 complete and 0 interrupted iterations
+base   [  54% ] 20/20 VUs  1m53.0s/3m30.0s
+
+running (1m54.0s), 20/20 VUs, 3130 complete and 0 interrupted iterations
+base   [  54% ] 20/20 VUs  1m54.0s/3m30.0s
+
+running (1m55.0s), 20/20 VUs, 3147 complete and 0 interrupted iterations
+base   [  55% ] 20/20 VUs  1m55.0s/3m30.0s
+
+running (1m56.0s), 20/20 VUs, 3162 complete and 0 interrupted iterations
+base   [  55% ] 20/20 VUs  1m56.0s/3m30.0s
+
+running (1m57.0s), 20/20 VUs, 3181 complete and 0 interrupted iterations
+base   [  56% ] 20/20 VUs  1m57.0s/3m30.0s
+
+running (1m58.0s), 20/20 VUs, 3195 complete and 0 interrupted iterations
+base   [  56% ] 20/20 VUs  1m58.0s/3m30.0s
+
+running (1m59.0s), 20/20 VUs, 3213 complete and 0 interrupted iterations
+base   [  57% ] 20/20 VUs  1m59.0s/3m30.0s
+
+running (2m00.0s), 20/20 VUs, 3230 complete and 0 interrupted iterations
+base   [  57% ] 20/20 VUs  2m00.0s/3m30.0s
+
+running (2m01.0s), 20/20 VUs, 3245 complete and 0 interrupted iterations
+base   [  58% ] 20/20 VUs  2m01.0s/3m30.0s
+
+running (2m02.0s), 20/20 VUs, 3260 complete and 0 interrupted iterations
+base   [  58% ] 20/20 VUs  2m02.0s/3m30.0s
+
+running (2m03.0s), 20/20 VUs, 3276 complete and 0 interrupted iterations
+base   [  59% ] 20/20 VUs  2m03.0s/3m30.0s
+
+running (2m04.0s), 20/20 VUs, 3292 complete and 0 interrupted iterations
+base   [  59% ] 20/20 VUs  2m04.0s/3m30.0s
+
+running (2m05.0s), 20/20 VUs, 3309 complete and 0 interrupted iterations
+base   [  60% ] 20/20 VUs  2m05.0s/3m30.0s
+
+running (2m06.0s), 20/20 VUs, 3325 complete and 0 interrupted iterations
+base   [  60% ] 20/20 VUs  2m06.0s/3m30.0s
+
+running (2m07.0s), 20/20 VUs, 3342 complete and 0 interrupted iterations
+base   [  60% ] 20/20 VUs  2m07.0s/3m30.0s
+
+running (2m08.0s), 20/20 VUs, 3357 complete and 0 interrupted iterations
+base   [  61% ] 20/20 VUs  2m08.0s/3m30.0s
+
+running (2m09.0s), 20/20 VUs, 3377 complete and 0 interrupted iterations
+base   [  61% ] 20/20 VUs  2m09.0s/3m30.0s
+
+running (2m10.0s), 20/20 VUs, 3392 complete and 0 interrupted iterations
+base   [  62% ] 20/20 VUs  2m10.0s/3m30.0s
+
+running (2m11.0s), 20/20 VUs, 3406 complete and 0 interrupted iterations
+base   [  62% ] 20/20 VUs  2m11.0s/3m30.0s
+
+running (2m12.0s), 20/20 VUs, 3424 complete and 0 interrupted iterations
+base   [  63% ] 20/20 VUs  2m12.0s/3m30.0s
+
+running (2m13.0s), 20/20 VUs, 3441 complete and 0 interrupted iterations
+base   [  63% ] 20/20 VUs  2m13.0s/3m30.0s
+
+running (2m14.0s), 20/20 VUs, 3451 complete and 0 interrupted iterations
+base   [  64% ] 20/20 VUs  2m14.0s/3m30.0s
+
+running (2m15.0s), 20/20 VUs, 3469 complete and 0 interrupted iterations
+base   [  64% ] 20/20 VUs  2m15.0s/3m30.0s
+
+running (2m16.0s), 20/20 VUs, 3484 complete and 0 interrupted iterations
+base   [  65% ] 20/20 VUs  2m16.0s/3m30.0s
+
+running (2m17.0s), 20/20 VUs, 3502 complete and 0 interrupted iterations
+base   [  65% ] 20/20 VUs  2m17.0s/3m30.0s
+
+running (2m18.0s), 20/20 VUs, 3519 complete and 0 interrupted iterations
+base   [  66% ] 20/20 VUs  2m18.0s/3m30.0s
+
+running (2m19.0s), 20/20 VUs, 3532 complete and 0 interrupted iterations
+base   [  66% ] 20/20 VUs  2m19.0s/3m30.0s
+
+running (2m20.0s), 20/20 VUs, 3549 complete and 0 interrupted iterations
+base   [  67% ] 20/20 VUs  2m20.0s/3m30.0s
+
+running (2m21.0s), 20/20 VUs, 3567 complete and 0 interrupted iterations
+base   [  67% ] 20/20 VUs  2m21.0s/3m30.0s
+
+running (2m22.0s), 20/20 VUs, 3583 complete and 0 interrupted iterations
+base   [  68% ] 20/20 VUs  2m22.0s/3m30.0s
+
+running (2m23.0s), 20/20 VUs, 3596 complete and 0 interrupted iterations
+base   [  68% ] 20/20 VUs  2m23.0s/3m30.0s
+
+running (2m24.0s), 20/20 VUs, 3613 complete and 0 interrupted iterations
+base   [  69% ] 20/20 VUs  2m24.0s/3m30.0s
+
+running (2m25.0s), 20/20 VUs, 3629 complete and 0 interrupted iterations
+base   [  69% ] 20/20 VUs  2m25.0s/3m30.0s
+
+running (2m26.0s), 20/20 VUs, 3644 complete and 0 interrupted iterations
+base   [  70% ] 20/20 VUs  2m26.0s/3m30.0s
+
+running (2m27.0s), 20/20 VUs, 3660 complete and 0 interrupted iterations
+base   [  70% ] 20/20 VUs  2m27.0s/3m30.0s
+
+running (2m28.0s), 20/20 VUs, 3677 complete and 0 interrupted iterations
+base   [  70% ] 20/20 VUs  2m28.0s/3m30.0s
+
+running (2m29.0s), 20/20 VUs, 3692 complete and 0 interrupted iterations
+base   [  71% ] 20/20 VUs  2m29.0s/3m30.0s
+
+running (2m30.0s), 20/20 VUs, 3708 complete and 0 interrupted iterations
+base   [  71% ] 20/20 VUs  2m30.0s/3m30.0s
+
+running (2m31.0s), 20/20 VUs, 3726 complete and 0 interrupted iterations
+base   [  72% ] 20/20 VUs  2m31.0s/3m30.0s
+
+running (2m32.0s), 20/20 VUs, 3764 complete and 0 interrupted iterations
+base   [  72% ] 20/20 VUs  2m32.0s/3m30.0s
+
+running (2m33.0s), 20/20 VUs, 3801 complete and 0 interrupted iterations
+base   [  73% ] 20/20 VUs  2m33.0s/3m30.0s
+
+running (2m34.0s), 20/20 VUs, 3840 complete and 0 interrupted iterations
+base   [  73% ] 20/20 VUs  2m34.0s/3m30.0s
+
+running (2m35.0s), 20/20 VUs, 3879 complete and 0 interrupted iterations
+base   [  74% ] 20/20 VUs  2m35.0s/3m30.0s
+
+running (2m36.0s), 20/20 VUs, 3912 complete and 0 interrupted iterations
+base   [  74% ] 20/20 VUs  2m36.0s/3m30.0s
+
+running (2m37.0s), 20/20 VUs, 3948 complete and 0 interrupted iterations
+base   [  75% ] 20/20 VUs  2m37.0s/3m30.0s
+
+running (2m38.0s), 20/20 VUs, 3986 complete and 0 interrupted iterations
+base   [  75% ] 20/20 VUs  2m38.0s/3m30.0s
+
+running (2m39.0s), 20/20 VUs, 4023 complete and 0 interrupted iterations
+base   [  76% ] 20/20 VUs  2m39.0s/3m30.0s
+
+running (2m40.0s), 20/20 VUs, 4061 complete and 0 interrupted iterations
+base   [  76% ] 20/20 VUs  2m40.0s/3m30.0s
+
+running (2m41.0s), 20/20 VUs, 4101 complete and 0 interrupted iterations
+base   [  77% ] 20/20 VUs  2m41.0s/3m30.0s
+
+running (2m42.0s), 20/20 VUs, 4136 complete and 0 interrupted iterations
+base   [  77% ] 20/20 VUs  2m42.0s/3m30.0s
+
+running (2m43.0s), 20/20 VUs, 4172 complete and 0 interrupted iterations
+base   [  78% ] 20/20 VUs  2m43.0s/3m30.0s
+
+running (2m44.0s), 20/20 VUs, 4209 complete and 0 interrupted iterations
+base   [  78% ] 20/20 VUs  2m44.0s/3m30.0s
+
+running (2m45.0s), 20/20 VUs, 4246 complete and 0 interrupted iterations
+base   [  79% ] 20/20 VUs  2m45.0s/3m30.0s
+
+running (2m46.0s), 20/20 VUs, 4284 complete and 0 interrupted iterations
+base   [  79% ] 20/20 VUs  2m46.0s/3m30.0s
+
+running (2m47.0s), 20/20 VUs, 4321 complete and 0 interrupted iterations
+base   [  80% ] 20/20 VUs  2m47.0s/3m30.0s
+
+running (2m48.0s), 20/20 VUs, 4358 complete and 0 interrupted iterations
+base   [  80% ] 20/20 VUs  2m48.0s/3m30.0s
+
+running (2m49.0s), 20/20 VUs, 4394 complete and 0 interrupted iterations
+base   [  80% ] 20/20 VUs  2m49.0s/3m30.0s
+
+running (2m50.0s), 20/20 VUs, 4431 complete and 0 interrupted iterations
+base   [  81% ] 20/20 VUs  2m50.0s/3m30.0s
+
+running (2m51.0s), 20/20 VUs, 4469 complete and 0 interrupted iterations
+base   [  81% ] 20/20 VUs  2m51.0s/3m30.0s
+
+running (2m52.0s), 20/20 VUs, 4506 complete and 0 interrupted iterations
+base   [  82% ] 20/20 VUs  2m52.0s/3m30.0s
+
+running (2m53.0s), 20/20 VUs, 4544 complete and 0 interrupted iterations
+base   [  82% ] 20/20 VUs  2m53.0s/3m30.0s
+
+running (2m54.0s), 20/20 VUs, 4578 complete and 0 interrupted iterations
+base   [  83% ] 20/20 VUs  2m54.0s/3m30.0s
+
+running (2m55.0s), 20/20 VUs, 4615 complete and 0 interrupted iterations
+base   [  83% ] 20/20 VUs  2m55.0s/3m30.0s
+
+running (2m56.0s), 20/20 VUs, 4652 complete and 0 interrupted iterations
+base   [  84% ] 20/20 VUs  2m56.0s/3m30.0s
+
+running (2m57.0s), 20/20 VUs, 4691 complete and 0 interrupted iterations
+base   [  84% ] 20/20 VUs  2m57.0s/3m30.0s
+
+running (2m58.0s), 20/20 VUs, 4728 complete and 0 interrupted iterations
+base   [  85% ] 20/20 VUs  2m58.0s/3m30.0s
+
+running (2m59.0s), 20/20 VUs, 4762 complete and 0 interrupted iterations
+base   [  85% ] 20/20 VUs  2m59.0s/3m30.0s
+
+running (3m00.0s), 20/20 VUs, 4800 complete and 0 interrupted iterations
+base   [  86% ] 20/20 VUs  3m00.0s/3m30.0s
+
+running (3m01.0s), 20/20 VUs, 4838 complete and 0 interrupted iterations
+base   [  86% ] 20/20 VUs  3m01.0s/3m30.0s
+
+running (3m02.0s), 20/20 VUs, 4873 complete and 0 interrupted iterations
+base   [  87% ] 20/20 VUs  3m02.0s/3m30.0s
+
+running (3m03.0s), 20/20 VUs, 4913 complete and 0 interrupted iterations
+base   [  87% ] 20/20 VUs  3m03.0s/3m30.0s
+
+running (3m04.0s), 20/20 VUs, 4948 complete and 0 interrupted iterations
+base   [  88% ] 20/20 VUs  3m04.0s/3m30.0s
+
+running (3m05.0s), 20/20 VUs, 4984 complete and 0 interrupted iterations
+base   [  88% ] 20/20 VUs  3m05.0s/3m30.0s
+
+running (3m06.0s), 20/20 VUs, 5022 complete and 0 interrupted iterations
+base   [  89% ] 20/20 VUs  3m06.0s/3m30.0s
+
+running (3m07.0s), 20/20 VUs, 5058 complete and 0 interrupted iterations
+base   [  89% ] 20/20 VUs  3m07.0s/3m30.0s
+
+running (3m08.0s), 20/20 VUs, 5095 complete and 0 interrupted iterations
+base   [  90% ] 20/20 VUs  3m08.0s/3m30.0s
+
+running (3m09.0s), 20/20 VUs, 5134 complete and 0 interrupted iterations
+base   [  90% ] 20/20 VUs  3m09.0s/3m30.0s
+
+running (3m10.0s), 20/20 VUs, 5173 complete and 0 interrupted iterations
+base   [  90% ] 20/20 VUs  3m10.0s/3m30.0s
+
+running (3m11.0s), 20/20 VUs, 5209 complete and 0 interrupted iterations
+base   [  91% ] 20/20 VUs  3m11.0s/3m30.0s
+
+running (3m12.0s), 20/20 VUs, 5245 complete and 0 interrupted iterations
+base   [  91% ] 20/20 VUs  3m12.0s/3m30.0s
+
+running (3m13.0s), 20/20 VUs, 5283 complete and 0 interrupted iterations
+base   [  92% ] 20/20 VUs  3m13.0s/3m30.0s
+
+running (3m14.0s), 20/20 VUs, 5319 complete and 0 interrupted iterations
+base   [  92% ] 20/20 VUs  3m14.0s/3m30.0s
+
+running (3m15.0s), 20/20 VUs, 5355 complete and 0 interrupted iterations
+base   [  93% ] 20/20 VUs  3m15.0s/3m30.0s
+
+running (3m16.0s), 20/20 VUs, 5394 complete and 0 interrupted iterations
+base   [  93% ] 20/20 VUs  3m16.0s/3m30.0s
+
+running (3m17.0s), 20/20 VUs, 5433 complete and 0 interrupted iterations
+base   [  94% ] 20/20 VUs  3m17.0s/3m30.0s
+
+running (3m18.0s), 20/20 VUs, 5469 complete and 0 interrupted iterations
+base   [  94% ] 20/20 VUs  3m18.0s/3m30.0s
+
+running (3m19.0s), 20/20 VUs, 5506 complete and 0 interrupted iterations
+base   [  95% ] 20/20 VUs  3m19.0s/3m30.0s
+
+running (3m20.0s), 20/20 VUs, 5543 complete and 0 interrupted iterations
+base   [  95% ] 20/20 VUs  3m20.0s/3m30.0s
+
+running (3m21.0s), 20/20 VUs, 5579 complete and 0 interrupted iterations
+base   [  96% ] 20/20 VUs  3m21.0s/3m30.0s
+
+running (3m22.0s), 20/20 VUs, 5615 complete and 0 interrupted iterations
+base   [  96% ] 20/20 VUs  3m22.0s/3m30.0s
+
+running (3m23.0s), 20/20 VUs, 5655 complete and 0 interrupted iterations
+base   [  97% ] 20/20 VUs  3m23.0s/3m30.0s
+
+running (3m24.0s), 20/20 VUs, 5693 complete and 0 interrupted iterations
+base   [  97% ] 20/20 VUs  3m24.0s/3m30.0s
+
+running (3m25.0s), 20/20 VUs, 5726 complete and 0 interrupted iterations
+base   [  98% ] 20/20 VUs  3m25.0s/3m30.0s
+
+running (3m26.0s), 20/20 VUs, 5765 complete and 0 interrupted iterations
+base   [  98% ] 20/20 VUs  3m26.0s/3m30.0s
+
+running (3m27.0s), 20/20 VUs, 5800 complete and 0 interrupted iterations
+base   [  99% ] 20/20 VUs  3m27.0s/3m30.0s
+
+running (3m28.0s), 20/20 VUs, 5839 complete and 0 interrupted iterations
+base   [  99% ] 20/20 VUs  3m28.0s/3m30.0s
+
+running (3m29.0s), 20/20 VUs, 5876 complete and 0 interrupted iterations
+base   [ 100% ] 20/20 VUs  3m29.0s/3m30.0s
+
+running (3m30.0s), 20/20 VUs, 5915 complete and 0 interrupted iterations
+base   [ 100% ] 20/20 VUs  3m30.0s/3m30.0s
+Escenario e2-latencia (211 s)
+  TPS promedio:          112.8
+  Latencia p95 / p99:    307 ms / 615 ms
+  Tasa de error:         0.00 %
+  Reportes confirmados:  5935
+
+running (3m30.5s), 00/20 VUs, 5935 complete and 0 interrupted iterations
+base ✓ [ 100% ] 00/20 VUs  3m30s

@@ -1,0 +1,15 @@
+# Prometheus: recolecta cada 5 s el uso de CPU/RAM por contenedor (docker-monitor, con
+# los mismos nombres de métricas que cAdvisor) y las métricas de los tres HAProxy (peticiones por réplica, estado del pool). k6 envía sus
+# resultados (TPS, latencia p95/p99) por remote write a /api/v1/write.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: contenedores
+    static_configs:
+      - targets: ["docker-monitor:8003"]
+
+  - job_name: haproxy
+    static_configs:
+      - targets: ["lb-edge:8404", "lb-interno:8404", "haproxy-pg:8404"]

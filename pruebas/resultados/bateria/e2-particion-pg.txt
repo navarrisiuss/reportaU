@@ -1,0 +1,33 @@
+[14:56:05] esperando a que todos los contenedores estén sanos...
+[14:56:07] k6: base.js (e2-particion-pg) -> pruebas/resultados/e2-particion-pg-20261208-145607.log
+[14:57:38] FALLA: docker network disconnect data_net pg-2 (primario)
+[14:57:40] nodos aceptando escrituras: 1 · líder Patroni: pg-2
+[14:57:43] nodos aceptando escrituras: 0 · líder Patroni: pg-2
+[14:57:47] nodos aceptando escrituras: 0 · líder Patroni: pg-2
+[14:57:51] nodos aceptando escrituras: 0 · líder Patroni: pg-2
+[14:57:55] nodos aceptando escrituras: 0 · líder Patroni: pg-1
+[14:57:59] nodos aceptando escrituras: 1 · líder Patroni: pg-1
+[14:58:03] nodos aceptando escrituras: 1 · líder Patroni: pg-1
+[14:58:07] nodos aceptando escrituras: 1 · líder Patroni: pg-1
+[14:58:11] nodos aceptando escrituras: 1 · líder Patroni: pg-1
+[14:58:15] nodos aceptando escrituras: 1 · líder Patroni: pg-1
+[14:58:19] nodos aceptando escrituras: 1 · líder Patroni: pg-1
+[14:58:23] nodos aceptando escrituras: 1 · líder Patroni: pg-1
+[14:58:28] nodos aceptando escrituras: 1 · líder Patroni: pg-1
+[14:58:32] nodos aceptando escrituras: 1 · líder Patroni: pg-1
+[14:58:36] nodos aceptando escrituras: 1 · líder Patroni: pg-1
+[14:58:38] falla retirada
+[14:58:40] recuperación (pg-2 reincorporado como réplica): 1.8 s
+[14:58:40] esperando a que termine k6...
+
+════════ E2 · docker network disconnect data_net pg-2 (primario) ════════
+  Recuperación tras retirar la falla: 1.8 s (pg-2 reincorporado como réplica)
+  Máximo de primarios simultáneos:    1 (1 = sin split-brain) · nuevo líder: pg-1
+  TPS promedio:          128.3
+  Latencia p95 / p99:    25 ms / 52 ms
+  Tasa de error:         1.38 %
+  Reportes confirmados (201):  6377
+  Nuevos en PostgreSQL:        6377   -> perdidos: 0 (RPO)
+  Duplicados (id repetido):    0
+  Nuevos eventos de auditoría: 6377   -> auditorías pendientes: 0
+  Registros alterados:         1   (detalle: GET /api/integridad)

@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: reportau
+    folder: ReportaU
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

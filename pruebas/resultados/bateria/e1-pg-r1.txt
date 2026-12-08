@@ -1,0 +1,21 @@
+[14:20:02] esperando a que todos los contenedores estén sanos...
+[14:20:05] conteos iniciales: reportes=34854 eventos=34719
+[14:20:05] k6: base.js (e1-pg-1) -> pruebas/resultados/e1-pg-1-20261208-142005.log
+[14:21:36] docker kill pg-1
+[14:21:53] detección / conmutación (nuevo primario PostgreSQL): 17.9 s
+[14:21:55] nuevo líder: pg-2
+[14:22:37] docker start pg-1
+[14:22:41] reincorporado en: 5.3 s
+[14:22:41] esperando a que termine k6...
+
+════════ E1 · docker kill pg-1 ════════
+  Detección / conmutación:     17.9 s (nuevo primario PostgreSQL)
+  Reincorporación:             5.3 s
+  TPS promedio:          129.1
+  Latencia p95 / p99:    25 ms / 55 ms
+  Tasa de error:         2.77 %
+  Reportes confirmados (201):  6040
+  Nuevos en PostgreSQL:        6040   -> perdidos: 0 (RPO)
+  Duplicados (id repetido):    0
+  Nuevos eventos de auditoría: 6040   -> auditorías pendientes: 0
+  Registros alterados:         1   (detalle: GET /api/integridad)
