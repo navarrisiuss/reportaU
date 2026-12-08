@@ -101,8 +101,12 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // Solo se reintentan errores de red, timeouts y 502/503/504; nunca 4xx.
 // Es seguro porque el gateway fija los ids antes del primer intento (escrituras idempotentes).
-async function llamar(servicio: string, url: string, init?: RequestInit): Promise<Respuesta> {
-  const tipo = (init?.method ?? "GET") === "GET" ? "lectura" : "escritura";
+async function llamar(
+  servicio: string,
+  url: string,
+  init?: RequestInit,
+  tipo: "lectura" | "escritura" = (init?.method ?? "GET") === "GET" ? "lectura" : "escritura",
+): Promise<Respuesta> {
   for (let intento = 0; ; intento++) {
     try {
       return await breakers[`${servicio}:${tipo}`].fire(servicio, url, init);
@@ -373,24 +377,48 @@ app.get("/api/reportes/:id/integridad", async (req, res) => {
   }
 });
 
-// ponytail: trae hasta 1000 reportes y 5000 eventos en memoria; paginar si el volumen crece.
+// Verifica los 1000 reportes más recientes. Los eventos se buscan por los ids de esos
+// reportes (no "los últimos N eventos"): con ventanas independientes, en el borde quedaban
+// reportes sin su evento y eventos sin su reporte, y se marcaban como alterados sin estarlo.
+const MAX_HUERFANOS = 200;
+
 app.get("/api/integridad", async (_req, res) => {
   try {
-    const [reportes, eventos]: [Reporte[], Evento[]] = await Promise.all([
-      llamar("reportes", `${REPORTES_URL}/reportes?limite=1000`).then((r) => r.cuerpo),
-      llamar("auditoria", `${AUDITORIA_URL}/eventos?limite=5000`).then((r) =>
-        (r.cuerpo as Evento[]).filter((e) => e.operacion !== "EVENTO_CONTENEDOR"),
-      ),
-    ]);
+    const buscar = (filtro: object): Promise<Evento[]> =>
+      llamar("auditoria", `${AUDITORIA_URL}/eventos/buscar`, { method: "POST", body: JSON.stringify(filtro) }, "lectura").then(
+        (r) => r.cuerpo,
+      );
+    const reportes: Reporte[] = (await llamar("reportes", `${REPORTES_URL}/reportes?limite=1000`)).cuerpo;
+    const ids = new Set(reportes.map((r) => r.id));
+    const eventos = ids.size ? await buscar({ reporte_ids: [...ids] }) : [];
+
     const porReporte = new Map<string, Evento[]>();
     for (const ev of eventos) {
       const clave = ev.reporte_id ?? "";
       porReporte.set(clave, [...(porReporte.get(clave) ?? []), ev]);
     }
     const resultados = reportes.map((r) => verificarReporte(r, r.id, porReporte.get(r.id) ?? []));
-    const ids = new Set(reportes.map((r) => r.id));
-    for (const [rid, evs] of porReporte) {
-      if (!ids.has(rid)) resultados.push(verificarReporte(null, rid, evs)); // eventos huérfanos
+
+    // Eventos huérfanos (reporte_id cambiado en MongoDB o fila borrada en PostgreSQL):
+    // CREAR_REPORTE registrados desde el reporte más antiguo de la ventana cuyo reporte no
+    // está en ella. Cada candidato se confirma contra PostgreSQL, porque en el borde puede
+    // ser de un reporte apenas anterior a la ventana.
+    const desde = reportes.map((r) => String(r.creado_en ?? "")).filter(Boolean).sort()[0];
+    if (desde) {
+      const candidatos = new Set(
+        (await buscar({ operacion: "CREAR_REPORTE", desde }))
+          .map((e) => e.reporte_id)
+          .filter((rid): rid is string => !!rid && !ids.has(rid)),
+      );
+      for (const rid of [...candidatos].slice(0, MAX_HUERFANOS)) {
+        try {
+          await llamar("reportes", `${REPORTES_URL}/reportes/${encodeURIComponent(rid)}`);
+        } catch (err) {
+          // 404: el reporte no existe; 400: el id ni siquiera es un UUID válido.
+          if (!(err instanceof ServicioError && [400, 404].includes(err.status))) throw err;
+          resultados.push(verificarReporte(null, rid, await buscar({ reporte_ids: [rid] })));
+        }
+      }
     }
     const alterados = resultados.filter((r) => !r.integro);
     res.json({

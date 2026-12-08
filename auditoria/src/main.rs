@@ -89,6 +89,20 @@ struct EventosQuery {
     limite: Option<i64>,
 }
 
+/// Búsqueda usada por la verificación de integridad: los eventos de negocio de una lista
+/// concreta de reportes (o los registrados desde una fecha), en vez de "los últimos N".
+#[derive(Debug, Deserialize)]
+struct BusquedaReq {
+    #[serde(default)]
+    reporte_ids: Vec<String>,
+    operacion: Option<String>,
+    /// Solo eventos con registrado_en >= desde (RFC 3339).
+    desde: Option<String>,
+    limite: Option<i64>,
+}
+
+const MAX_BUSQUEDA: i64 = 20_000;
+
 /// JSON canónico: claves ordenadas en todos los niveles, para que el mismo evento
 /// produzca siempre los mismos bytes (y el mismo hash) sin importar el orden de origen.
 fn canonico(v: &serde_json::Value) -> serde_json::Value {
@@ -149,6 +163,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let app = Router::new()
         .route("/health", get(health))
         .route("/eventos", post(crear_evento).get(listar_eventos))
+        .route("/eventos/buscar", post(buscar_eventos))
         .layer(axum::middleware::map_response(
             move |mut res: Response| {
                 let nodo = nodo_header.clone();
@@ -288,8 +303,6 @@ async fn listar_eventos(
     State(state): State<Arc<AppState>>,
     Query(query): Query<EventosQuery>,
 ) -> Result<Json<Vec<EventoVerificado>>, (StatusCode, Json<serde_json::Value>)> {
-    let collection = state.db.collection::<EventoAuditoria>("eventos_auditoria");
-
     let mut filter = doc! {};
     if let Some(rid) = query.reporte_id.filter(|v| !v.trim().is_empty()) {
         filter.insert("reporte_id", rid);
@@ -297,10 +310,36 @@ async fn listar_eventos(
     if let Some(op) = query.operacion.filter(|v| !v.trim().is_empty()) {
         filter.insert("operacion", op);
     }
+    consultar(&state, filter, query.limite.unwrap_or(100).clamp(1, 1000)).await
+}
 
+async fn buscar_eventos(
+    State(state): State<Arc<AppState>>,
+    Json(busqueda): Json<BusquedaReq>,
+) -> Result<Json<Vec<EventoVerificado>>, (StatusCode, Json<serde_json::Value>)> {
+    // Solo eventos de negocio: los EVENTO_CONTENEDOR no pertenecen a ningún reporte.
+    let mut filter = doc! { "operacion": { "$ne": "EVENTO_CONTENEDOR" } };
+    if !busqueda.reporte_ids.is_empty() {
+        filter.insert("reporte_id", doc! { "$in": busqueda.reporte_ids });
+    }
+    if let Some(op) = busqueda.operacion.filter(|v| !v.trim().is_empty()) {
+        filter.insert("operacion", op);
+    }
+    if let Some(desde) = busqueda.desde.filter(|v| !v.trim().is_empty()) {
+        filter.insert("registrado_en", doc! { "$gte": desde });
+    }
+    consultar(&state, filter, busqueda.limite.unwrap_or(MAX_BUSQUEDA).clamp(1, MAX_BUSQUEDA)).await
+}
+
+async fn consultar(
+    state: &AppState,
+    filter: Document,
+    limite: i64,
+) -> Result<Json<Vec<EventoVerificado>>, (StatusCode, Json<serde_json::Value>)> {
+    let collection = state.db.collection::<EventoAuditoria>("eventos_auditoria");
     let find_options = FindOptions::builder()
         .sort(doc! { "registrado_en": -1 })
-        .limit(query.limite.unwrap_or(100).clamp(1, 1000))
+        .limit(limite)
         .build();
 
     let mut cursor = collection.find(filter, find_options).await.map_err(|err| {

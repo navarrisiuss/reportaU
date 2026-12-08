@@ -46,7 +46,7 @@ case "$accion" in
   pg-titulo)    psql_ "UPDATE reportes SET titulo = '${valor:-Título alterado}' WHERE id = '$id'" ;;
   pg-estado)    psql_ "UPDATE reportes SET estado = '${valor:-RESUELTO}' WHERE id = '$id'" ;;
   pg-categoria) psql_ "UPDATE reportes SET categoria = '${valor:-OTRO}' WHERE id = '$id' RETURNING tableoid::regclass AS particion" ;;
-  mongo-id)     mongo_ "printjson(db.eventos_auditoria.updateMany({reporte_id: '$id'}, {\$set: {reporte_id: UUID().toString().slice(6, 42)}}))" ;;
+  mongo-id)     mongo_ "printjson(db.eventos_auditoria.updateMany({reporte_id: '$id'}, {\$set: {reporte_id: require('crypto').randomUUID()}}))" ;;
   mongo-titulo) mongo_ "printjson(db.eventos_auditoria.updateMany({reporte_id: '$id', operacion: 'CREAR_REPORTE'}, {\$set: {'payload.titulo': '${valor:-Título alterado}'}}))" ;;
   mongo-borrar) mongo_ "printjson(db.eventos_auditoria.deleteMany({reporte_id: '$id', operacion: 'CAMBIAR_ESTADO'}))" ;;
   ver)
