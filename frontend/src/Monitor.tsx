@@ -55,7 +55,7 @@ const GRUPOS = [
 const tarjeta = 'bg-white dark:bg-gray-800/80 rounded-2xl shadow-sm ring-1 ring-gray-200 dark:ring-gray-700/60'
 
 function Chip({ cls, children }: { cls: string; children: React.ReactNode }) {
-  return <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide ring-1 ${cls}`}>{children}</span>
+  return <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-bold tracking-wide ring-1 ${cls}`}>{children}</span>
 }
 
 function hora(iso: string) {
@@ -111,7 +111,7 @@ export function Monitor() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-end gap-2 text-xs text-gray-500 dark:text-gray-400">
+      <div className="flex items-center justify-end gap-2 text-sm text-gray-500 dark:text-gray-400">
         <span className={`w-2 h-2 rounded-full ${error ? 'bg-rose-500' : 'bg-emerald-500 animate-pulse'}`} />
         {error || `En vivo · actualización cada 3 s · ${actualizado?.toLocaleTimeString('es-CL')} · atendido por ${estado.gateway.nodo}`}
       </div>
@@ -131,8 +131,8 @@ export function Monitor() {
       {/* Réplicas */}
       <section className={tarjeta}>
         <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-4 border-b border-gray-100 dark:border-gray-700/60">
-          <h2 className="font-bold text-gray-900 dark:text-white">Réplicas de aplicación</h2>
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white">Réplicas de aplicación</h2>
+          <span className="text-sm text-gray-500 dark:text-gray-400">
             Health check /health por los balanceadores · % = peticiones atendidas · circuitos ({estado.gateway.nodo}):{' '}
             {Object.entries(estado.gateway.circuitos).map(([c, e]) => (
               <span key={c} className={e === 'CERRADO' ? '' : 'font-bold text-rose-600'}>{c} {e} </span>
@@ -143,7 +143,7 @@ export function Monitor() {
           {grupos.map(g => (
             <div key={g.backend} className="p-5 space-y-3">
               <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">{g.titulo} <span className="font-normal text-gray-400">· {g.algoritmo}</span></p>
-              {estado.balanceadores[g.lb] === null && <p className="text-xs text-rose-600">{g.lb} no responde</p>}
+              {estado.balanceadores[g.lb] === null && <p className="text-sm text-rose-600">{g.lb} no responde</p>}
               {g.servidores.map(s => {
                 const salud = saludServidor(s.estado)
                 const pct = (s.peticiones / g.total) * 100
@@ -154,13 +154,13 @@ export function Monitor() {
                       <Chip cls={SALUD_CLS[salud]}>● {salud}</Chip>
                     </div>
                     {salud === 'DOWN' ? (
-                      <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1.5">Fuera del pool · {s.estado} · contenedor {contenedor(s.servidor)?.estado ?? '?'}</p>
+                      <p className="text-sm text-rose-600 dark:text-rose-400 mt-1.5">Fuera del pool · {s.estado} · contenedor {contenedor(s.servidor)?.estado ?? '?'}</p>
                     ) : (
                       <div className="flex items-center gap-2 mt-2">
                         <div className="flex-1 h-1.5 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden">
                           <div className={`h-full ${g.barra}`} style={{ width: `${pct}%` }} />
                         </div>
-                        <span className="text-[11px] text-gray-500 tabular-nums">{pct.toFixed(0)}% · {s.activas} act.</span>
+                        <span className="text-sm text-gray-500 tabular-nums">{pct.toFixed(0)}% · {s.activas} act.</span>
                       </div>
                     )}
                   </div>
@@ -186,13 +186,13 @@ export function Monitor() {
               <div key={n} className={`rounded-xl ring-1 p-3 flex items-center justify-between ${cls}`}>
                 <div>
                   <p className="font-mono text-sm font-semibold text-gray-800 dark:text-gray-100">{n}</p>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400">{m ? `${m.estado}${m.lag != null ? ` · lag ${m.lag} B` : ''}` : `contenedor ${contenedor(n)?.estado ?? '?'}`}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{m ? `${m.estado}${m.lag != null ? ` · lag ${m.lag} B` : ''}` : `contenedor ${contenedor(n)?.estado ?? '?'}`}</p>
                 </div>
                 <Chip cls={rol === 'PRIMARIO' ? EVENTO_CLS.failover : rol === 'CAÍDO' ? SALUD_CLS.DOWN : SALUD_CLS.UP}>{rol}</Chip>
               </div>
             )
           })}
-          <p className="text-xs text-gray-500 dark:text-gray-400 flex justify-between">
+          <p className="text-sm text-gray-500 dark:text-gray-400 flex justify-between">
             <span>etcd: <b className={etcdSanos >= 2 ? 'text-emerald-600' : 'text-rose-600'}>{etcdSanos}/3 sanos</b> · {etcdSanos >= 2 ? 'quórum OK' : 'SIN QUÓRUM'}</span>
             <span>Particiones LIST(categoria): 5</span>
           </p>
@@ -200,8 +200,8 @@ export function Monitor() {
 
         <section className={`${tarjeta} p-5 space-y-3`}>
           <div className="flex items-center justify-between">
-            <h2 className="font-bold text-gray-900 dark:text-white">Clúster MongoDB <span className="font-normal text-sm text-gray-400">· sharding</span></h2>
-            <span className="text-xs space-x-2">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">Clúster MongoDB <span className="font-normal text-sm text-gray-400">· sharding</span></h2>
+            <span className="text-sm space-x-2">
               {['mongos-1', 'mongos-2'].map(n => {
                 const ok = contenedor(n)?.salud === 'healthy'
                 return <span key={n} className={ok ? 'text-emerald-600' : 'text-rose-600'}>{n} <b>{ok ? 'UP' : 'DOWN'}</b></span>
@@ -211,12 +211,12 @@ export function Monitor() {
           <div className="grid grid-cols-3 gap-2">
             {Object.entries(estado.mongo).map(([rs, miembros]) => (
               <div key={rs} className="rounded-xl ring-1 ring-gray-200 dark:ring-gray-700 p-2.5">
-                <p className="text-[11px] font-semibold text-gray-600 dark:text-gray-300 mb-1.5">
+                <p className="text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1.5">
                   {rs === 'cfgrs' ? 'config RS' : rs}
                   {estado.shards[rs] != null && <span className="font-normal text-gray-400"> · {((estado.shards[rs] / totalShards) * 100).toFixed(0)}% docs</span>}
                 </p>
                 {miembros.map(m => (
-                  <div key={m.nodo} className="flex justify-between text-[11px] font-mono">
+                  <div key={m.nodo} className="flex justify-between text-sm font-mono">
                     <span className="text-gray-700 dark:text-gray-200">{m.nodo}</span>
                     <span className={m.rol === 'PRIMARIO' ? 'text-blue-600 font-bold' : m.rol === 'CAÍDO' ? 'text-rose-600 font-bold' : 'text-gray-400'}>{m.rol.toLowerCase()}</span>
                   </div>
@@ -224,18 +224,18 @@ export function Monitor() {
               </div>
             ))}
           </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400">Shard key {'{ _id: "hashed" }'} · elección automática de primario en cada replica set</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Shard key {'{ _id: "hashed" }'} · elección automática de primario en cada replica set</p>
         </section>
       </div>
 
       {/* Todos los contenedores */}
       <section className={`${tarjeta} p-5`}>
-        <h2 className="font-bold text-gray-900 dark:text-white mb-3">Contenedores <span className="font-normal text-sm text-gray-400">· {estado.contenedores.filter(c => c.estado === 'running').length}/{estado.contenedores.length} en ejecución</span></h2>
+        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-3">Contenedores <span className="font-normal text-sm text-gray-400">· {estado.contenedores.filter(c => c.estado === 'running').length}/{estado.contenedores.length} en ejecución</span></h2>
         <div className="flex flex-wrap gap-1.5">
           {estado.contenedores.map(c => {
             const color = c.estado !== 'running' ? (c.nombre === 'mongo-init' ? 'bg-gray-400' : 'bg-rose-500') : c.salud === 'unhealthy' ? 'bg-amber-400' : c.salud === 'starting' ? 'bg-sky-400' : 'bg-emerald-500'
             return (
-              <span key={c.nombre} title={`${c.estado}${c.salud ? ` · ${c.salud}` : ''}`} className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-gray-50 dark:bg-gray-700/50 ring-1 ring-gray-200 dark:ring-gray-700 text-[11px] font-mono text-gray-700 dark:text-gray-200">
+              <span key={c.nombre} title={`${c.estado}${c.salud ? ` · ${c.salud}` : ''}`} className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-gray-50 dark:bg-gray-700/50 ring-1 ring-gray-200 dark:ring-gray-700 text-sm font-mono text-gray-700 dark:text-gray-200">
                 <span className={`w-2 h-2 rounded-full ${color}`} />{c.nombre}
               </span>
             )
@@ -247,11 +247,11 @@ export function Monitor() {
       <section className={tarjeta}>
         <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-4 border-b border-gray-100 dark:border-gray-700/60">
           <h2 className="font-bold text-gray-900 dark:text-white">Eventos de contenedores <span className="font-normal text-sm text-gray-400">· auditoría EVENTO_CONTENEDOR en vivo</span></h2>
-          <span className="text-xs font-mono text-gray-400">GET /api/auditoria/contenedores</span>
+          <span className="text-sm font-mono text-gray-400">GET /api/auditoria/contenedores</span>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead className="text-[10px] uppercase tracking-wider text-gray-400 text-left">
+          <table className="w-full text-sm">
+            <thead className="text-sm uppercase tracking-wider text-gray-400 text-left">
               <tr>{['Hora', 'Contenedor', 'Evento', 'Detalle', 'Hash SHA-256'].map(h => <th key={h} className="px-6 py-2 font-semibold">{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-700/60">
@@ -278,9 +278,9 @@ export function Monitor() {
 function Resumen({ titulo, valor, detalle }: { titulo: string; valor: React.ReactNode; detalle: string }) {
   return (
     <div className={`${tarjeta} p-4`}>
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">{titulo}</p>
+      <p className="text-sm font-semibold uppercase tracking-wider text-gray-400">{titulo}</p>
       <p className="text-2xl font-black mt-1 text-gray-900 dark:text-white">{valor}</p>
-      <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">{detalle}</p>
+      <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{detalle}</p>
     </div>
   )
 }

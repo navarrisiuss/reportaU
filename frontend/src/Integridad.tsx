@@ -13,11 +13,11 @@ type Resumen = {
 export function IntegridadBadge({ v }: { v: Verificacion | undefined }) {
   if (!v) return null
   return v.integro ? (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ring-1 bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ring-1 bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800">
       ✓ ÍNTEGRO
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ring-1 bg-rose-50 text-rose-700 ring-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:ring-rose-800">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ring-1 bg-rose-50 text-rose-700 ring-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:ring-rose-800">
       ✗ ALTERADO
     </span>
   )
@@ -26,7 +26,7 @@ export function IntegridadBadge({ v }: { v: Verificacion | undefined }) {
 export function ProblemasIntegridad({ v }: { v: Verificacion | undefined }) {
   if (!v || v.integro) return null
   return (
-    <ul className="mt-2 space-y-1 rounded-lg bg-rose-50 dark:bg-rose-900/20 ring-1 ring-rose-200 dark:ring-rose-800 p-2.5 text-[11px] text-rose-700 dark:text-rose-300">
+    <ul className="mt-2 space-y-1 rounded-lg bg-rose-50 dark:bg-rose-900/20 ring-1 ring-rose-200 dark:ring-rose-800 p-2.5 text-xs text-rose-700 dark:text-rose-300">
       {v.problemas.map(p => <li key={p}>• {p}</li>)}
     </ul>
   )
@@ -57,8 +57,8 @@ export function PanelIntegridad() {
     <div className="bg-white dark:bg-gray-800/80 rounded-2xl shadow-sm ring-1 ring-gray-200 dark:ring-gray-700/60 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-gray-900 dark:text-white">Verificación de integridad</h2>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white">Verificación de integridad</h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
             Recalcula el SHA-256 de cada evento y compara PostgreSQL con la traza de auditoría en MongoDB.
           </p>
         </div>
@@ -66,7 +66,7 @@ export function PanelIntegridad() {
           type="button"
           onClick={verificar}
           disabled={cargando}
-          className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold transition"
+          className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold transition"
         >
           {cargando ? 'Verificando…' : 'Verificar integridad'}
         </button>

@@ -131,11 +131,11 @@ export function Rafagas({ onTerminar }: { onTerminar?: () => void }) {
 
             {nodos.length > 0 && (
               <div className="space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Réplica que atendió cada petición</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Réplica que atendió cada petición</p>
                 {grupos.map(g => (
                   <div key={g} className="flex flex-wrap items-center gap-1.5">
                     {nodos.filter(([n]) => n.startsWith(g)).map(([n, c]) => (
-                      <span key={n} className="px-2 py-1 rounded-lg bg-gray-100 dark:bg-gray-700 text-[11px] font-mono text-gray-700 dark:text-gray-200">
+                      <span key={n} className="px-2 py-1 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs font-mono text-gray-700 dark:text-gray-200">
                         {n} <b>{c}</b> <span className="opacity-60">({((c / r.ok) * 100).toFixed(0)}%)</span>
                       </span>
                     ))}
@@ -154,7 +154,7 @@ function Dato({ etiqueta, valor, color = 'text-gray-800 dark:text-gray-100' }: {
   return (
     <div className="rounded-xl bg-gray-50 dark:bg-gray-700/40 ring-1 ring-gray-200 dark:ring-gray-700 p-3">
       <div className={`text-xl font-black tabular-nums ${color}`}>{valor}</div>
-      <div className="text-[10px] font-medium text-gray-500 dark:text-gray-400">{etiqueta}</div>
+      <div className="text-xs font-medium text-gray-500 dark:text-gray-400">{etiqueta}</div>
     </div>
   )
 }
