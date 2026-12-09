@@ -173,7 +173,7 @@ const CATEGORIA_STYLES: Record<string, string> = {
 function EstadoBadge({ estado }: { estado: string }) {
   const s = ESTADO_STYLES[estado] ?? ESTADO_STYLES['RECIBIDO']
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide ring-1 ${s.badge}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide ring-1 ${s.badge}`}>
       <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />
       {estado.replace('_', ' ')}
     </span>
@@ -187,7 +187,7 @@ function EstadoBtn({ estado, disabled, onClick }: { estado: string; disabled: bo
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-wide ring-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${s.btn}`}
+      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide ring-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${s.btn}`}
     >
       <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />
       {estado.replace('_', ' ')}
@@ -198,7 +198,7 @@ function EstadoBtn({ estado, disabled, onClick }: { estado: string; disabled: bo
 function CategoriaBadge({ cat }: { cat: string }) {
   const s = CATEGORIA_STYLES[cat] ?? CATEGORIA_STYLES['OTRO']
   return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide ring-1 ${s}`}>
+    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide ring-1 ${s}`}>
       {cat.charAt(0) + cat.slice(1).toLowerCase()}
     </span>
   )
@@ -210,7 +210,7 @@ function StatCard({ label, value, color }: { label: string; value: number; color
   return (
     <div className="flex flex-col items-center justify-center gap-0.5 p-3 rounded-xl bg-white dark:bg-gray-800/60 ring-1 ring-gray-200 dark:ring-gray-700 shadow-sm min-w-[72px]">
       <span className={`text-2xl font-black tabular-nums ${color}`}>{value}</span>
-      <span className="text-[10px] font-medium text-gray-500 dark:text-gray-400 text-center leading-tight">{label}</span>
+      <span className="text-xs font-medium text-gray-500 dark:text-gray-400 text-center leading-tight">{label}</span>
     </div>
   )
 }
@@ -425,7 +425,7 @@ function App() {
               key={v.id}
               type="button"
               onClick={() => { setVista(v.id); if (v.id === 'historial') cargarReportes() }}
-              className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${vista === v.id ? 'bg-blue-600 text-white shadow' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'}`}
+              className={`px-4 py-2.5 rounded-lg text-[15px] font-semibold transition ${vista === v.id ? 'bg-blue-600 text-white shadow' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'}`}
             >
               {v.titulo}
             </button>
@@ -595,12 +595,12 @@ function App() {
               <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-700/60">
                 <div className="flex items-center justify-between gap-3 mb-3">
                   <div>
-                    <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                      <IconDoc cls="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                    <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                      <IconDoc cls="w-5 h-5 text-gray-500 dark:text-gray-400" />
                       Reportes recientes
                     </h2>
                     {!cargando && (
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                      <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
                         {reportes.length} {reportes.length === 1 ? 'reporte' : 'reportes'} encontrados
                       </p>
                     )}
@@ -609,20 +609,20 @@ function App() {
                     type="button"
                     onClick={() => cargarReportes()}
                     disabled={cargando}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 disabled:opacity-50 transition px-3 py-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                    className="flex items-center gap-1.5 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 disabled:opacity-50 transition px-3 py-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20"
                   >
-                    <IconRefresh cls={`w-3.5 h-3.5 ${cargando ? 'animate-spin' : ''}`} />
+                    <IconRefresh cls={`w-4 h-4 ${cargando ? 'animate-spin' : ''}`} />
                     Actualizar
                   </button>
                 </div>
 
                 {/* Filtros */}
                 <div className="flex flex-wrap gap-2 items-center">
-                  <span className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Filtrar:</span>
+                  <span className="text-sm font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Filtrar:</span>
                   <select
                     value={filtroCat}
                     onChange={e => aplicarFiltros(e.target.value, filtroEst)}
-                    className="rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 px-2.5 py-1.5 text-xs text-gray-700 dark:text-gray-200 focus:ring-2 focus:ring-blue-500 outline-none transition"
+                    className="rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 focus:ring-2 focus:ring-blue-500 outline-none transition"
                   >
                     <option value="">Categoría: todas</option>
                     {CATEGORIAS.map(c => <option key={c} value={c}>{c.charAt(0) + c.slice(1).toLowerCase()}</option>)}
@@ -630,7 +630,7 @@ function App() {
                   <select
                     value={filtroEst}
                     onChange={e => aplicarFiltros(filtroCat, e.target.value)}
-                    className="rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 px-2.5 py-1.5 text-xs text-gray-700 dark:text-gray-200 focus:ring-2 focus:ring-blue-500 outline-none transition"
+                    className="rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 focus:ring-2 focus:ring-blue-500 outline-none transition"
                   >
                     <option value="">Estado: todos</option>
                     {ESTADOS.map(e => <option key={e} value={e}>{e.replace('_', ' ')}</option>)}
@@ -639,9 +639,9 @@ function App() {
                     <button
                       type="button"
                       onClick={() => aplicarFiltros('', '')}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-900/20 transition"
+                      className="inline-flex items-center gap-1 text-sm font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-900/20 transition"
                     >
-                      <IconX cls="w-3 h-3" />
+                      <IconX cls="w-3.5 h-3.5" />
                       Limpiar
                     </button>
                   )}
@@ -683,19 +683,19 @@ function App() {
                               <div className="flex flex-wrap items-center gap-2 mb-2">
                                 <CategoriaBadge cat={r.categoria} />
                                 <EstadoBadge estado={r.estado} />
-                                <span className="ml-auto text-[11px] text-gray-400 dark:text-gray-500 flex items-center gap-1 tabular-nums">
+                                <span className="ml-auto text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1 tabular-nums">
                                   {fechaRelativa(r.creado_en)}
                                 </span>
                               </div>
 
                               {/* Title */}
-                              <h3 className="text-sm font-bold text-gray-900 dark:text-white leading-snug">{r.titulo}</h3>
+                              <h3 className="text-[15px] font-bold text-gray-900 dark:text-white leading-snug">{r.titulo}</h3>
 
                               {/* Description */}
-                              <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mt-1 leading-relaxed">{r.descripcion}</p>
+                              <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mt-1 leading-relaxed">{r.descripcion}</p>
 
                               {/* Meta row */}
-                              <div className="flex flex-wrap items-center gap-3 mt-2.5 text-[11px] text-gray-400 dark:text-gray-500">
+                              <div className="flex flex-wrap items-center gap-3 mt-2.5 text-sm text-gray-400 dark:text-gray-500">
                                 {r.ubicacion && (
                                   <span className="flex items-center gap-1">
                                     <IconPin />
@@ -712,7 +712,7 @@ function App() {
                               {/* Estado actions */}
                               {siguientes.length > 0 && (
                                 <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-gray-100 dark:border-gray-700/60">
-                                  <span className="text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide">
+                                  <span className="text-sm font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide">
                                     Mover a:
                                   </span>
                                   {siguientes.map(sig => (
@@ -731,11 +731,11 @@ function App() {
                               <button
                                 type="button"
                                 onClick={() => verAuditoria(r.id)}
-                                className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition group"
+                                className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition group"
                               >
-                                <IconShield cls="w-3.5 h-3.5 group-hover:text-blue-500 transition" />
+                                <IconShield cls="w-4 h-4 group-hover:text-blue-500 transition" />
                                 {auditOpen ? 'Ocultar auditoría' : 'Ver auditoría'}
-                                <IconChevron cls="w-3 h-3" open={auditOpen} />
+                                <IconChevron cls="w-3.5 h-3.5" open={auditOpen} />
                               </button>
                             </div>
 
@@ -752,7 +752,7 @@ function App() {
                                 ) : (
                                   <div className="space-y-3">
                                     <div className="flex items-center gap-2">
-                                      <p className="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                      <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                                         {eventos[r.id].length} evento{eventos[r.id].length !== 1 ? 's' : ''} registrado{eventos[r.id].length !== 1 ? 's' : ''}
                                       </p>
                                       <IntegridadBadge v={integridad[r.id]} />
@@ -761,14 +761,14 @@ function App() {
                                     {eventos[r.id].map((ev, i) => (
                                       <div key={ev.evento_id} className="rounded-lg bg-white dark:bg-gray-800 ring-1 ring-gray-200 dark:ring-gray-700 p-3 space-y-2">
                                         <div className="flex items-center justify-between">
-                                          <span className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                                          <span className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
                                             Evento #{i + 1} · {ev.operacion}
                                             {ev.integro === false && <span className="ml-2 text-rose-600 dark:text-rose-400">hash no coincide</span>}
                                             {ev.integro === true && <span className="ml-2 text-emerald-600 dark:text-emerald-400">hash ✓</span>}
                                           </span>
-                                          <span className="text-[10px] text-gray-400 dark:text-gray-500 tabular-nums">{ev.duracion_ms} ms</span>
+                                          <span className="text-xs text-gray-400 dark:text-gray-500 tabular-nums">{ev.duracion_ms} ms</span>
                                         </div>
-                                        <div className="grid grid-cols-[80px_1fr] gap-x-3 gap-y-1.5 text-[11px]">
+                                        <div className="grid grid-cols-[80px_1fr] gap-x-3 gap-y-1.5 text-xs">
                                           <span className="font-semibold text-gray-500 dark:text-gray-400">Hash</span>
                                           <span className="font-mono text-gray-700 dark:text-gray-300 break-all leading-tight">{ev.hash}</span>
                                           <span className="font-semibold text-gray-500 dark:text-gray-400">IP origen</span>
@@ -777,7 +777,7 @@ function App() {
                                           <span className="flex flex-wrap items-center gap-1">
                                             {[ev.nodo_origen, ev.nodo_reportes, ev.nodo_auditor].filter(Boolean).map((n, j, arr) => (
                                               <span key={j} className="inline-flex items-center gap-1">
-                                                <span className={`px-1.5 py-0.5 rounded font-mono text-[10px] font-semibold ${n!.startsWith('gateway') ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' : n!.startsWith('reportes') ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300'}`}>{n}</span>
+                                                <span className={`px-1.5 py-0.5 rounded font-mono text-xs font-semibold ${n!.startsWith('gateway') ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' : n!.startsWith('reportes') ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300'}`}>{n}</span>
                                                 {j < arr.length - 1 && <span className="text-gray-400">→</span>}
                                               </span>
                                             ))}
